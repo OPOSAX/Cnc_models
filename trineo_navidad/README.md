@@ -29,6 +29,7 @@ La estructura portante (bastidor y anclajes al carro) **no** está incluida y re
 - **Pestaña:** 60 × t; sale t por cada lado del cuerpo. En la raíz lleva alivios (dogbones) de r = 4.1, para que el cuerpo apoye al ras del lateral.
 - **Ranura:** (60 + 0.2) × (t + 0.2), con dogbones de r = 4.1 en las 4 esquinas.
 - **Holgura:** 0.2 mm, a confirmar con la probeta.
+- **Medidas reales:** las trayectorias dejan 0.05 mm de seguridad por lado y la geometría lo compensa. Así la ranura sale realmente de 60.2 × 15.2 y la pestaña de 60.
 
 ## Mapa de ranuras final (X desde la cola, Z desde la base)
 | Ranura | Pieza | X / Z (mm) | Eje | Ligamento mínimo a borde o calado |
@@ -55,7 +56,7 @@ Los valores exactos están en `resumen.json` (`comprobaciones`).
 - Las 8 ranuras quedan dentro de la madera, con un **ligamento ≥ 30 mm** a borde y calados.
 - **Vista lateral:** las secciones de respaldo, asiento, cierre, frontal y piso quedan dentro del perfil y **sin interferencias** entre sí. El ancho del piso coincide con el hueco entre el cierre y el frontal.
 - La fresa de 8 mm **limpia las esquinas** de cada ranura y la raíz de cada pestaña, gracias a los dogbones.
-- **Nesting:** las 3 planchas tienen margen de 10 mm y separación ≥ 12 mm.
+- **Nesting:** margen de 10 mm en Y (con piezas de 1200 en una plancha de 1220 no hay más) y de 15 mm en X. La separación entre piezas es de **22 mm**: dos cortes de 8 mm más ~6 mm de madera, para que los puentes se agarren a algo. En la plancha 3 la separación es de 60 mm, para poder atornillar entre piezas.
 
 ## Nesting (pág. 10) y programas (`nc/`)
 ![nesting](img/nesting_trayectorias.png)
@@ -63,9 +64,9 @@ Los valores exactos están en `resumen.json` (`comprobaciones`).
 | Programa | Piezas | Tiempo aprox.* |
 |---|---|---|
 | `trineo_probeta_t15_plana8.nc` | Probeta (hacer **primero**, en un retal ≥ 470 × 140 mm) | ~11 min |
-| `trineo_plancha1_t15_plana8.nc` | L01, F, E1–E3 | ~84 min |
-| `trineo_plancha2_t15_plana8.nc` | L02, C, T1 | ~84 min |
-| `trineo_plancha3_t15_plana8.nc` | Piso, R, A, T2, T3 | ~59 min |
+| `trineo_plancha1_t15_plana8.nc` | L01, F, E1–E3 | ~85 min |
+| `trineo_plancha2_t15_plana8.nc` | L02, C, T1 | ~85 min |
+| `trineo_plancha3_t15_plana8.nc` | Piso, R, A, T2, T3 | ~58 min |
 
 \* Cuenta el corte y los movimientos rápidos, sin las aceleraciones. En la máquina tardará algo más.
 
@@ -108,7 +109,17 @@ Los valores exactos están en `resumen.json` (`comprobaciones`).
 - **Límites:** todo queda dentro de la plancha.
 - **Profundidad:** la Z mínima es -15.3.
 - **Ranuras y calados:** las 14 de cada lateral quedan vaciadas o recortadas a fondo.
-- **Puentes:** cada contorno queda cortado a fondo salvo exactamente en sus puentes.
+- **Puentes:** cada contorno queda cortado a fondo salvo exactamente en sus puentes, y **cada puente atraviesa el corte y se une a madera del otro lado**. Esto se comprueba con una simulación por píxeles, y no hay ningún puente sobre las pestañas de encastre.
+
+## Revisión independiente (y lo que se corrigió)
+Tres revisores con verificación adversarial encontraron fallos y se corrigieron:
+- **Puentes desplazados:** caían unos 385 mm fuera de su sitio y algunos encima de pestañas.
+- **Separación de 12 mm:** era menor que dos cortes, y había puentes que no sujetaban nada.
+- **Holgura:** el margen de seguridad de las trayectorias se comía la holgura de los encastres.
+- **Probeta:** los alivios del taco estaban mal colocados.
+- **Ancho de los paneles:** ahora se calcula siempre como 1200 − 2t.
+
+El verificador nuevo detecta el problema de los puentes: con la separación vieja marca puentes que no sujetan.
 
 ## Archivos
 | Archivo | Qué hace |

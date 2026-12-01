@@ -89,8 +89,49 @@ def check(path, parts, sheet_box):
         exp = 8 if pc.get("kind", "").startswith("L") else 3 if pc.get("kind", "").startswith("E") else 6
         if pc.get("kind") == "probeta": exp = 6
         if len(br) != exp: iss.append(f"{pc['name']}: {len(br)} interrupciones en el contorno (esperados {exp} puentes)")
+    # --- sujecion: simulacion por pixeles (0.5 mm) de lo que queda tras el corte a fondo
+    import numpy as np, cv2
+    res = 0.5; x0b, y0b, x1b, y1b = sheet_box.bounds
+    Wp, Hp = int((x1b - x0b) / res) + 1, int((y1b - y0b) / res) + 1
+    toP = lambda x, y: (int(round((x - x0b) / res)), int(round((y - y0b) / res)))
+    cut = np.zeros((Hp, Wp), np.uint8)
+    th = max(1, int(round(2 * r / res)))
+    for sgm in deep:
+        cs = list(sgm.coords) if sgm.geom_type == "LineString" else [sgm.coords[0]] * 2
+        cv2.line(cut, toP(*cs[0]), toP(*cs[-1]), 1, th)
+    mat = (cut == 0).astype(np.uint8)
+    def mask(poly, buf=0.0):
+        m = np.zeros((Hp, Wp), np.uint8)
+        g = poly.buffer(buf) if buf else poly
+        for q in getattr(g, "geoms", [g]):
+            cv2.fillPoly(m, [np.array([toP(*c) for c in q.exterior.coords], np.int32)], 1)
+            for h in q.interiors: cv2.fillPoly(m, [np.array([toP(*c) for c in h.coords], np.int32)], 0)
+        return m
+    hold = []
+    for pc in parts:
+        inner = mask(pc["outer"], 0.9); outer_band = mask(pc["outer"], r + 1.5) - mask(pc["outer"], 0.6)
+        far = mask(pc["outer"], 2 * r + 1.0) - mask(pc["outer"], r + 0.8)        # madera al otro lado del corte
+        band = ((outer_band > 0) & (mat > 0)).astype(np.uint8)
+        n, lab = cv2.connectedComponents(band, connectivity=8)
+        spans = 0
+        for i in range(1, n):
+            comp = lab == i
+            near_in = cv2.dilate(comp.astype(np.uint8), np.ones((3, 3), np.uint8)) & inner
+            near_out = cv2.dilate(comp.astype(np.uint8), np.ones((3, 3), np.uint8)) & far & mat
+            if near_in.any() and near_out.any(): spans += 1
+        exp = 8 if pc.get("kind", "").startswith("L") else 3 if pc.get("kind", "").startswith("E") else 6
+        hold.append(f"{pc['name']}:{spans}/{exp}")
+        if spans < exp: iss.append(f"{pc['name']}: solo {spans} de {exp} puentes llegan a madera al otro lado del corte")
+    # puentes fuera de las pestanas de encastre (paneles con pestanas)
+    for pc in parts:
+        if pc.get("kind") in ("F", "R", "A", "C"):
+            br = breaks(pc["outer"].buffer(R, join_style=1))
+            x0p, y0p, x1p, y1p = pc["outer"].bounds
+            for b in br:
+                c = b.centroid
+                if min(c.y - y0p, y1p - c.y) < 40: iss.append(f"{pc['name']}: puente en el extremo de la pieza (zona de pestanas) en {[round(c.x), round(c.y)]}")
     print(f"{os.path.basename(path)}: {len(mv)} movimientos, Z minima {zmin:g}, ranuras/calados completos {holes_ok}/{holes_n}, "
-          f"puentes por contorno {' '.join(outer_rep)}, problemas {len(iss)}")
+          f"puentes por contorno {' '.join(outer_rep)}, puentes que sujetan {' '.join(hold)}, problemas {len(iss)}")
     for i in iss[:6]: print("    ", i)
     return not iss
 
@@ -100,5 +141,5 @@ if __name__ == "__main__":
     sheet = box(0, 0, *cad.SHEET)
     for i, sh in enumerate(G["sheets"]):
         ok &= check(os.path.join(cad.HERE, "nc", f"trineo_plancha{i + 1}_t{t:g}_plana{d:g}.nc"), sh, sheet)
-    ok &= check(os.path.join(cad.HERE, "nc", f"trineo_probeta_t{t:g}_plana{d:g}.nc"), G["probeta"], box(0, 0, 500, 200))
+    ok &= check(os.path.join(cad.HERE, "nc", f"trineo_probeta_t{t:g}_plana{d:g}.nc"), G["probeta"], box(0, 0, 520, 200))
     print("TODO OK" if ok else "HAY PROBLEMAS")

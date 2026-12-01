@@ -29,7 +29,11 @@ import logo_nk300 as N     # noqa: E402  formato NK300 y parametros de corte
 import trineo as TR        # noqa: E402  pocket_hole, levels
 
 SHEET = (2440.0, 1220.0)
-MARGIN, GAP = 10.0, 12.0
+# Separacion entre piezas: dos cortes de fresa (2 x (r + EXTRA)) + un alma de madera de ~6 mm, para que los
+# puentes de los lados enfrentados se agarren a madera y no a un corte. Margen 10 mm en Y (las piezas de
+# 1200 en una plancha de 1220 no permiten mas, como dice el PDF) y 15 mm en X.
+MARGIN, GAP = 10.0, 22.0
+MARGIN_X = 15.0
 TAB_W, TAB_H = 10.0, 3.0           # puentes de sujecion (ancho, alto)
 EXTRA = 0.05
 LIG_MIN = 30.0                      # ligamento minimo ranura - borde/calado (PDF pag. 6)
@@ -92,7 +96,8 @@ def lateral(t, c, r):
     outer, cal = lateral_outline()
     slots, rects = [], {}
     for name, _, x, z, ang in SLOTS:
-        g, rc = rect_slot(x, z, 60 + c, t + c, ang, r)
+        # + 2*EXTRA: las trayectorias dejan EXTRA por lado; asi la ranura real mide (60 + c) x (t + c)
+        g, rc = rect_slot(x, z, 60 + c + 2 * EXTRA, t + c + 2 * EXTRA, ang, r)
         slots.append((name, g)); rects[name] = rc
     holes = cal + [g for _, g in slots]
     return dict(name="L", outer=outer, holes=holes, calados=cal, slots=slots, slot_rects=rects)
@@ -102,13 +107,14 @@ def lateral(t, c, r):
 def panel(name, L, H, tab_centers, t, r):
     """Panel de L (con pestanas) x H; pestanas de 60 x t en los dos extremos, centradas en tab_centers (y)."""
     body = box(t, 0, L - t, H)
-    tabs = [box(0, yc - 30, t, yc + 30) for yc in tab_centers] + [box(L - t, yc - 30, L, yc + 30) for yc in tab_centers]
+    hw = 30 - EXTRA          # el contorno exterior deja EXTRA por lado: la pestana real mide 60
+    tabs = [box(0, yc - hw, t, yc + hw) for yc in tab_centers] + [box(L - t, yc - hw, L, yc + hw) for yc in tab_centers]
     g = unary_union([body] + tabs)
     # alivios en las esquinas de la raiz de cada pestana (rincones concavos vistos desde fuera)
     cuts = []
     for yc in tab_centers:
         for xr, sgn in ((t, 1), (L - t, -1)):               # sgn: hacia dentro del cuerpo en x
-            for yr, sy in ((yc - 30, -1), (yc + 30, 1)):    # sy: hacia fuera de la pestana en y
+            for yr, sy in ((yc - hw, -1), (yc + hw, 1)):    # sy: hacia fuera de la pestana en y
                 # bisectriz hacia la madera: dentro del cuerpo (+sgn x) y fuera de la pestana (sy y)... el rincon
                 # concavo esta en (xr, yr); el material ocupa el cuadrante (sgn, sy) y (-sgn, -sy)
                 d = np.array([-sgn, sy]) / math.sqrt(2) * -1
@@ -142,12 +148,12 @@ def all_pieces(t, c, r):
     P = {}
     lat = lateral(t, c, r)
     P["L01"] = dict(lat, name="L01"); P["L02"] = dict(lat, name="L02")
-    W = 1170.0 + 2 * t
+    W = 1200.0              # cuerpo 1200 - 2t = ancho interior (PDF pag. 11)
     P["F"] = panel("F", W, 380, [80, 300], t, r)
     P["R"] = panel("R", W, 370, [95, 275], t, r)
     P["A"] = panel("A", W, 470, [120, 370], t, r)
     P["C"] = panel("C", W, 235, [60, 175], t, r)
-    P["Piso"] = rect_piece("Piso", 1170.0 + 30 - 2 * t, piso_w(t))   # ancho interior 1200 - 2t
+    P["Piso"] = rect_piece("Piso", 1200.0 - 2 * t, piso_w(t))   # ancho interior 1200 - 2t
     for i in (1, 2, 3): P[f"T{i}"] = rect_piece(f"T{i}", 1200.0 - 2 * t, 120)
     for i in (1, 2, 3): P[f"E{i}"] = escuadra(f"E{i}")
     return P
@@ -214,26 +220,26 @@ def nest(P):
         minx, miny = geoms[0].bounds[0], geoms[0].bounds[1]
         geoms = [affinity.translate(g, x - minx, y - miny) for g in geoms]
         return dict(name=pc["name"], outer=geoms[0], holes=geoms[1:], kind=key)
-    m, s = MARGIN, GAP
+    m, s, mx = MARGIN, GAP, MARGIN_X
     sheets = []
     lat_w = P["L01"]["outer"].bounds[2] - P["L01"]["outer"].bounds[0]
     lat_h = P["L01"]["outer"].bounds[3] - P["L01"]["outer"].bounds[1]
     # plancha 1: L01 + F + E1-E3
-    p1 = [put("L01", m, m), put("F", m + lat_w + s, m, rot=True)]
-    for i in range(3): p1.append(put(f"E{i + 1}", m + i * (180 + s), m + lat_h + s))
+    p1 = [put("L01", mx, m), put("F", mx + lat_w + s, m, rot=True)]
+    for i in range(3): p1.append(put(f"E{i + 1}", mx + i * (180 + s), m + lat_h + s))
     # plancha 2: L02 + C + T1
-    p2 = [put("L02", m, m), put("C", m + lat_w + s, m, rot=True)]
+    p2 = [put("L02", mx, m), put("C", mx + lat_w + s, m, rot=True)]
     xc = p2[-1]["outer"].bounds[2] + s
     p2.append(put("T1", xc, m, rot=True))
     # plancha 3: Piso + R + A + T2 + T3
-    p3 = []; x = m
+    p3 = []; x = 60.0          # sobra plancha: piezas mas separadas (60 mm) para poder atornillar entre ellas
     for k in ("Piso", "R", "A", "T2", "T3"):
-        p3.append(put(k, x, m, rot=True)); x = p3[-1]["outer"].bounds[2] + s
+        p3.append(put(k, x, m, rot=True)); x = p3[-1]["outer"].bounds[2] + 60.0
     sheets = [p1, p2, p3]
     rep = []
     sheet = box(0, 0, *SHEET)
     for i, sh in enumerate(sheets):
-        ok = all(sheet.buffer(-m + 1e-6).contains(q["outer"]) for q in sh)
+        ok = all(box(mx - 1e-6, m - 1e-6, SHEET[0] - mx + 1e-6, SHEET[1] - m + 1e-6).contains(q["outer"]) for q in sh)
         gaps = min((a["outer"].distance(b["outer"]) for ia, a in enumerate(sh) for b in sh[ia + 1:]), default=999)
         bx = unary_union([q["outer"] for q in sh]).bounds
         rep.append(dict(plancha=i + 1, piezas=[q["name"] for q in sh], dentro_con_margen=ok, separacion_min=round(gaps, 1),
@@ -252,8 +258,16 @@ def contour_tabs(nc, pts, tab_s, P, thick):
     if tabs:
         gaps = sorted(set([a for a, b in tabs] + [b for a, b in tabs]))
         start = (tab_s[0] + (tab_s[1] if len(tab_s) > 1 else tab_s[0] + L)) / 2 % L
-        k = min(range(len(pts) - 1), key=lambda i: abs(line.project(Point(pts[i])) - start))
-        pts = pts[k:-1] + pts[:k] + [pts[k]]
+        # se inserta un vertice exacto en 'start' y el contorno empieza ahi (antes se empezaba en el vertice
+        # mas cercano pero se restaba 'start': con lados largos los puentes se corrian cientos de mm)
+        P0 = line.interpolate(start)
+        acc = 0.0; k = 0
+        for i in range(len(pts) - 1):
+            seg = math.dist(pts[i], pts[i + 1])
+            if acc + seg >= start: k = i; break
+            acc += seg
+        body = pts[:-1]
+        pts = [(P0.x, P0.y)] + body[k + 1:] + body[:k + 1] + [(P0.x, P0.y)]
         line = LineString(pts); s0 = start
         tabs = [((a - s0) % L, (a - s0) % L + (b - a)) for a, b in tabs]
     step = 1.0
@@ -285,9 +299,12 @@ def tab_points(part):
     """Puntos de la pieza donde poner puentes (nunca en las pestanas de encastre)."""
     o = part["outer"]; k = part["kind"]
     x0, y0, x1, y1 = o.bounds; w, h = x1 - x0, y1 - y0
-    if k.startswith("L"):        # lateral: 8 repartidos por el contorno
+    if k.startswith("L"):        # lateral: 8 repartidos por el contorno, pero no en el canto de abajo (junto al borde de la plancha)
         L = o.exterior.length
-        return [o.exterior.interpolate((i + 0.5) * L / 8) for i in range(8)]
+        cand = [o.exterior.interpolate(i * L / 400) for i in range(400)]
+        cand = [p for p in cand if p.y > y0 + 25]
+        idx = [int((i + 0.5) * len(cand) / 8) for i in range(8)]
+        return [cand[i] for i in idx]
     if k.startswith("E"):        # escuadra: medio de los dos catetos y de la diagonal
         cs = list(o.exterior.coords)
         segs = sorted([LineString([cs[i], cs[i + 1]]) for i in range(len(cs) - 1)], key=lambda s: -s.length)[:3]
@@ -338,18 +355,17 @@ def probeta(t, r, P):
     holes = []
     for i, c in enumerate((0.1, 0.2, 0.3, 0.4)):
         cx = 45 + i * 80
-        g, _ = rect_slot(cx, 50, 60 + c, t + c, 0, r)
+        g, _ = rect_slot(cx, 50, 60 + c + 2 * EXTRA, t + c + 2 * EXTRA, 0, r)
         holes.append(g)
         for k in range(i + 1):
             notches.append(Point(cx - 9 * i / 2 + 9 * k, 110).buffer(4.6, 24))
     plate = plate.difference(unary_union(notches))
     parts.append(dict(name="placa", outer=Polygon(plate.exterior), holes=holes, kind="probeta"))
-    tac = panel("taco", 100 + t, 80, [40], t, r)
-    # solo una pestana: quitar la de x=0 (taco = cuerpo + pestana en un extremo)
-    tg = unary_union([box(t, 0, 100 + t, 80), box(100 + t, 10, 100 + 2 * t, 70)])
-    for yr, sy in ((10, -1), (70, 1)):
-        tg = tg.difference(Point(100 + t - r / math.sqrt(2), yr - sy * r / math.sqrt(2)).buffer(r + 0.1, 32))
-    tg = affinity.translate(tg, 342 - t, 15)
+    # taco: cuerpo de 100 x 80 con UNA pestana igual a las de los paneles (mismo panel(), quitando la otra)
+    tp = panel("taco", 100 + 2 * t, 80, [40], t, r)["outer"]
+    tg = tp.difference(box(-1, -1, t, 81))                     # fuera la pestana de la izquierda
+    tg = max(getattr(tg, "geoms", [tg]), key=lambda q: q.area)
+    tg = affinity.translate(tg, 360 - t, 15)
     parts.append(dict(name="taco", outer=tg, holes=[], kind="probeta"))
     # margen de 10 mm desde la esquina del retal (X0 Y0)
     for q in parts:

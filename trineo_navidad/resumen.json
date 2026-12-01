@@ -20,9 +20,9 @@
   {
    "check": "ranura R1",
    "dentro": true,
-   "lig_borde": 54.9,
-   "lig_calado": 454.5,
-   "a_otra_ranura": 117.3,
+   "lig_borde": 54.8,
+   "lig_calado": 454.4,
+   "a_otra_ranura": 117.2,
    "ok": true
   },
   {
@@ -30,55 +30,55 @@
    "dentro": true,
    "lig_borde": 53.7,
    "lig_calado": 632.0,
-   "a_otra_ranura": 117.3,
+   "a_otra_ranura": 117.2,
    "ok": true
   },
   {
    "check": "ranura A1",
    "dentro": true,
    "lig_borde": 150.3,
-   "lig_calado": 310.5,
-   "a_otra_ranura": 125.6,
+   "lig_calado": 310.4,
+   "a_otra_ranura": 125.5,
    "ok": true
   },
   {
    "check": "ranura A2",
    "dentro": true,
-   "lig_borde": 121.2,
-   "lig_calado": 247.7,
-   "a_otra_ranura": 61.9,
+   "lig_borde": 121.1,
+   "lig_calado": 247.6,
+   "a_otra_ranura": 61.8,
    "ok": true
   },
   {
    "check": "ranura C1",
    "dentro": true,
-   "lig_borde": 221.6,
-   "lig_calado": 42.7,
-   "a_otra_ranura": 52.3,
+   "lig_borde": 221.5,
+   "lig_calado": 42.6,
+   "a_otra_ranura": 52.2,
    "ok": true
   },
   {
    "check": "ranura C2",
    "dentro": true,
-   "lig_borde": 121.1,
-   "lig_calado": 157.7,
-   "a_otra_ranura": 52.3,
+   "lig_borde": 121.0,
+   "lig_calado": 157.6,
+   "a_otra_ranura": 52.2,
    "ok": true
   },
   {
    "check": "ranura F1",
    "dentro": true,
-   "lig_borde": 35.4,
-   "lig_calado": 101.7,
-   "a_otra_ranura": 157.3,
+   "lig_borde": 35.3,
+   "lig_calado": 101.6,
+   "a_otra_ranura": 157.2,
    "ok": true
   },
   {
    "check": "ranura F2",
    "dentro": true,
    "lig_borde": 62.4,
-   "lig_calado": 304.0,
-   "a_otra_ranura": 157.3,
+   "lig_calado": 303.9,
+   "a_otra_ranura": 157.2,
    "ok": true
   },
   {
@@ -213,11 +213,11 @@
     "E3"
    ],
    "dentro_con_margen": true,
-   "separacion_min": 12.0,
+   "separacion_min": 22.0,
    "ocupa": [
+    15.0,
     10.0,
-    10.0,
-    2388.9,
+    2403.9,
     1210.0
    ]
   },
@@ -229,11 +229,11 @@
     "T1"
    ],
    "dentro_con_margen": true,
-   "separacion_min": 12.0,
+   "separacion_min": 22.0,
    "ocupa": [
+    15.0,
     10.0,
-    10.0,
-    2375.9,
+    2400.9,
     1210.0
    ]
   },
@@ -247,11 +247,11 @@
     "T3"
    ],
    "dentro_con_margen": true,
-   "separacion_min": 12.0,
+   "separacion_min": 60.0,
    "ocupa": [
+    60.0,
     10.0,
-    10.0,
-    1753.0,
+    1995.0,
     1210.0
    ]
   }
@@ -259,23 +259,23 @@
  "nc": [
   {
    "archivo": "trineo_plancha1_t15_plana8.nc",
-   "lineas": 160843,
-   "minutos": 84
+   "lineas": 160470,
+   "minutos": 85
   },
   {
    "archivo": "trineo_plancha2_t15_plana8.nc",
-   "lineas": 162909,
-   "minutos": 84
+   "lineas": 162536,
+   "minutos": 85
   },
   {
    "archivo": "trineo_plancha3_t15_plana8.nc",
    "lineas": 125553,
-   "minutos": 59
+   "minutos": 58
   },
   {
    "archivo": "trineo_probeta_t15_plana8.nc",
-   "lineas": 14519,
-   "minutos": 11
+   "lineas": 14391,
+   "minutos": 12
   }
  ]
 }
