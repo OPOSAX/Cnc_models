@@ -1,0 +1,122 @@
+# Trineo navideño, revisión 02 (primera etapa: el trineo, sin renos)
+
+Se hizo a partir del PDF *Trineo_navideno_CNC_Revision_02.pdf*, en **terciado de 15 mm** (planchas de 2440 × 1220), con una **fresa plana de 8 mm** (la misma de las pruebas) y la **Weihong NK300**.
+
+![lateral](img/lateral_encastres.png)
+![modelo](img/modelo_3d.png)
+
+## Estado
+**Revisión CAD/CAM preliminar.** Antes de liberar los programas, el operador tiene que:
+1. medir el **espesor real** del terciado y regenerar;
+2. cortar la **probeta**;
+3. aprobar las **simulaciones** en el NcStudio.
+
+La estructura portante (bastidor y anclajes al carro) **no** está incluida y requiere su propio cálculo, como dice el PDF.
+
+## Piezas (13 DXF a escala 1:1, en mm, en `dxf/`)
+| Pieza | Cant. | Medida de corte | Notas |
+|---|---|---|---|
+| L01, L02 (laterales) | 2 | 1987 × 981 (dentro de la envolvente de 2000 × 1000) | Idénticas. Perfil del PDF con 6 calados y 8 ranuras |
+| F, panel frontal | 1 | 1200 × 380 (cuerpo 1170) | Pestañas a 80 y 300 mm de la base |
+| R, respaldo inclinado | 1 | 1200 × 370 | Pestañas a 95 y 275 mm del borde inferior |
+| A, asiento | 1 | 1200 × 470 | Pestañas a 120 y 370 mm del borde trasero |
+| C, cierre del asiento | 1 | 1200 × 235 | Pestañas a 60 y 175 mm del borde inferior |
+| Piso | 1 | 1170 × **615** | Sin pestañas. Va atornillado al bastidor (ver el cambio 1) |
+| T1–T3, travesaños | 3 | 1170 × 120 | Sin pestañas |
+| E1–E3, escuadras | 3 | 180 × 180, con chaflanes de 30 mm | |
+
+**Encastres**
+- **Pestaña:** 60 × t; sale t por cada lado del cuerpo. En la raíz lleva alivios (dogbones) de r = 4.1, para que el cuerpo apoye al ras del lateral.
+- **Ranura:** (60 + 0.2) × (t + 0.2), con dogbones de r = 4.1 en las 4 esquinas.
+- **Holgura:** 0.2 mm, a confirmar con la probeta.
+
+## Mapa de ranuras final (X desde la cola, Z desde la base)
+| Ranura | Pieza | X / Z (mm) | Eje | Ligamento mínimo a borde o calado |
+|---|---|---|---|---|
+| R1 | Respaldo | 493.5 / 638.0 | 108° | ≥ 30 |
+| R2 | Respaldo | 437.9 / 809.2 | 108° | ≥ 30 |
+| A1 | Asiento | 650.0 / 542.5 | 0° | ≥ 30 |
+| A2 | Asiento | 900.0 / 542.5 | 0° | ≥ 30 |
+| C1 | Cierre | 992.5 / 360.0 | 90° | ≥ 30 |
+| C2 | Cierre | 992.5 / 475.0 | 90° | ≥ 30 |
+| **F1** | Frontal | **1622.5** / 380.0 | 90° | 35.4 |
+| **F2** | Frontal | **1622.5** / 600.0 | 90° | ≥ 35 |
+
+Los valores exactos están en `resumen.json` (`comprobaciones`).
+
+## Cambios respecto al PDF (justificados por la comprobación de geometría)
+1. **Frontal reubicado de X = 1657.5 a X = 1622.5** (35 mm hacia la cola).
+   - **Problema:** en 1657.5 el canto inferior del frontal y el extremo del piso salían por la muesca del perfil, entre el cuerpo y la voluta de proa. Además, F1 quedaba a 13.8 mm del borde, por debajo de los 30 mm que pide el PDF.
+   - **Consecuencia:** el **piso pasa de 650 a 615 mm**.
+   - Es lo que prevé el PDF: «reubicar el encastre si no se cumple».
+2. **Travesaños y piso:** su largo se calcula como 1200 − 2t, el ancho interior. Con t = 15 da 1170.
+
+## Comprobaciones (`cad.py`): 26 de 26 pasan
+- Las 8 ranuras quedan dentro de la madera, con un **ligamento ≥ 30 mm** a borde y calados.
+- **Vista lateral:** las secciones de respaldo, asiento, cierre, frontal y piso quedan dentro del perfil y **sin interferencias** entre sí. El ancho del piso coincide con el hueco entre el cierre y el frontal.
+- La fresa de 8 mm **limpia las esquinas** de cada ranura y la raíz de cada pestaña, gracias a los dogbones.
+- **Nesting:** las 3 planchas tienen margen de 10 mm y separación ≥ 12 mm.
+
+## Nesting (pág. 10) y programas (`nc/`)
+![nesting](img/nesting_trayectorias.png)
+
+| Programa | Piezas | Tiempo aprox.* |
+|---|---|---|
+| `trineo_probeta_t15_plana8.nc` | Probeta (hacer **primero**, en un retal ≥ 470 × 140 mm) | ~11 min |
+| `trineo_plancha1_t15_plana8.nc` | L01, F, E1–E3 | ~84 min |
+| `trineo_plancha2_t15_plana8.nc` | L02, C, T1 | ~84 min |
+| `trineo_plancha3_t15_plana8.nc` | Piso, R, A, T2, T3 | ~59 min |
+
+\* Cuenta el corte y los movimientos rápidos, sin las aceleraciones. En la máquina tardará algo más.
+
+**Programa de cada plancha**
+- **Orden:** primero las **ranuras** (vaciadas enteras) y los **calados** (recortados con 2 puentes). Después los **contornos exteriores**, de las piezas pequeñas a las grandes.
+- **Puentes** de 10 × 3 mm: 8 en cada lateral, 6 en cada panel, travesaño y el piso, y 3 en cada escuadra. Nunca caen sobre las pestañas.
+- **Pasadas:** de 2 mm, con entrada en rampa 1:10, hasta **Z -15.3**, que pasa 0.3 mm a la mesa de sacrificio.
+- **Formato:** el mismo de los .nc que ya funcionan en esta máquina: `G90G21`, `G0Z25.`, `M3S18000` … `M5`, `G0X0Y0`, `M2`.
+- **Cero:** **X0 Y0 en la esquina inferior izquierda de la plancha** y Z0 en la cara superior.
+
+**Parámetros:** S18000, F2200 en XY, F650 en rampas y bajadas, Z de seguridad 25 y Z de traslado 5.
+
+**Probeta**
+- Una placa de 330 × 110 con 4 ranuras de holgura 0.1 / 0.2 / 0.3 / 0.4 mm, marcadas con 1 a 4 muescas encima.
+- Un taco con una pestaña de 60 × t.
+- **Elige la holgura con la que la pestaña entra firme sin forzar** y regenera con `--holgura`.
+
+## Antes de cortar (lo que pide el PDF y lo que no se puede inventar)
+1. **Mide el espesor real** del terciado y regenera los programas:
+   ```
+   python3 cad.py --t 15.4 --holgura 0.2
+   python3 verificar.py
+   python3 vistas.py
+   ```
+2. **Fresa:**
+   - El largo del filo debe ser **mayor que 15.5 mm**, porque baja hasta -15.3.
+   - El diámetro de corte debe ser como máximo 8 mm. Si mide más, no uses estos programas.
+3. **Sujeción:**
+   - Las piezas quedan a 10 mm del borde, así que no hay sitio para bridas.
+   - Usa **vacío**, o tornillos en las zonas libres de la plancha (ver la imagen de nesting), lejos de las trayectorias.
+   - Pon **mesa de sacrificio**.
+4. **Límites de la máquina:** la plancha va en la esquina de la mesa más cercana al home, con X0 Y0 en su esquina inferior izquierda. Comprueba en el NcStudio, en la pestaña *Graph* o en la simulación, que no aparece «fuera de rango».
+5. **Orden:** primero la **probeta**, después las planchas.
+6. **Arranque:** Feed y Spindle Override al 100 %, y el husillo encendido.
+7. **Al terminar cada plancha:** corta los puentes, lija y presenta en seco.
+
+## Verificación de los NC (`verificar.py`): sin problemas
+- **No hay cortes de más:** en ningún movimiento la fresa entra en la madera de ninguna pieza. Es una comprobación exacta, con el radio real.
+- **Movimientos rápidos:** ningún G0 en XY por debajo de Z1.
+- **Límites:** todo queda dentro de la plancha.
+- **Profundidad:** la Z mínima es -15.3.
+- **Ranuras y calados:** las 14 de cada lateral quedan vaciadas o recortadas a fondo.
+- **Puentes:** cada contorno queda cortado a fondo salvo exactamente en sus puentes.
+
+## Archivos
+| Archivo | Qué hace |
+|---|---|
+| `cad.py` | Geometría, comprobaciones, nesting, CAM y DXF. Uso: `--t`, `--holgura`, `--fresa` |
+| `verificar.py` | Verificador independiente de los NC |
+| `vistas.py` | Imágenes y modelo 3D (`modelo_3d.stl`, ensamblado simplificado) |
+| `lateral_ref.png` | Perfil del PDF, imagen de 2000 × 1000 mm, la misma de la pág. 6 |
+| `resumen.json` | Comprobaciones, nesting y programas |
+
+**Seguridad:** el PDF advierte que no hay que usar el trineo para transportar personas sobre un carro en movimiento sin revisión estructural. El terciado de 15 mm y sus encastres no certifican capacidad de carga.

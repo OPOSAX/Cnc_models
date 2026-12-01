@@ -1,0 +1,281 @@
+{
+ "t": 15.0,
+ "holgura": 0.2,
+ "fresa": 8.0,
+ "parametros": {
+  "rpm": 18000,
+  "flutes": 2,
+  "fz": 0.06,
+  "feed": 2200,
+  "plunge": 650,
+  "step": 2.0,
+  "over": 3.6,
+  "finish_feed": 1800,
+  "safe_z": 25.0,
+  "travel_z": 5.0,
+  "ramp": 0.1,
+  "d": 8.0
+ },
+ "comprobaciones": [
+  {
+   "check": "ranura R1",
+   "dentro": true,
+   "lig_borde": 54.9,
+   "lig_calado": 454.5,
+   "a_otra_ranura": 117.3,
+   "ok": true
+  },
+  {
+   "check": "ranura R2",
+   "dentro": true,
+   "lig_borde": 53.7,
+   "lig_calado": 632.0,
+   "a_otra_ranura": 117.3,
+   "ok": true
+  },
+  {
+   "check": "ranura A1",
+   "dentro": true,
+   "lig_borde": 150.3,
+   "lig_calado": 310.5,
+   "a_otra_ranura": 125.6,
+   "ok": true
+  },
+  {
+   "check": "ranura A2",
+   "dentro": true,
+   "lig_borde": 121.2,
+   "lig_calado": 247.7,
+   "a_otra_ranura": 61.9,
+   "ok": true
+  },
+  {
+   "check": "ranura C1",
+   "dentro": true,
+   "lig_borde": 221.6,
+   "lig_calado": 42.7,
+   "a_otra_ranura": 52.3,
+   "ok": true
+  },
+  {
+   "check": "ranura C2",
+   "dentro": true,
+   "lig_borde": 121.1,
+   "lig_calado": 157.7,
+   "a_otra_ranura": 52.3,
+   "ok": true
+  },
+  {
+   "check": "ranura F1",
+   "dentro": true,
+   "lig_borde": 35.4,
+   "lig_calado": 101.7,
+   "a_otra_ranura": 157.3,
+   "ok": true
+  },
+  {
+   "check": "ranura F2",
+   "dentro": true,
+   "lig_borde": 62.4,
+   "lig_calado": 304.0,
+   "a_otra_ranura": 157.3,
+   "ok": true
+  },
+  {
+   "check": "seccion respaldo dentro del perfil",
+   "ok": true,
+   "fuera_mm2": 0.0,
+   "bounds": [
+    401.4,
+    545.3,
+    530.0,
+    901.9
+   ]
+  },
+  {
+   "check": "seccion asiento dentro del perfil",
+   "ok": true,
+   "fuera_mm2": 0.0,
+   "bounds": [
+    530.0,
+    535.0,
+    1000.0,
+    550.0
+   ]
+  },
+  {
+   "check": "seccion cierre dentro del perfil",
+   "ok": true,
+   "fuera_mm2": 0.0,
+   "bounds": [
+    985.0,
+    300.0,
+    1000.0,
+    535.0
+   ]
+  },
+  {
+   "check": "seccion frontal dentro del perfil",
+   "ok": true,
+   "fuera_mm2": 0.0,
+   "bounds": [
+    1615.0,
+    300.0,
+    1630.0,
+    680.0
+   ]
+  },
+  {
+   "check": "seccion piso dentro del perfil",
+   "ok": true,
+   "fuera_mm2": 0.0,
+   "bounds": [
+    1000.0,
+    285.0,
+    1615.0,
+    300.0
+   ]
+  },
+  {
+   "check": "ancho piso = hueco entre cierre y frontal",
+   "ok": true,
+   "valor": 615.0
+  },
+  {
+   "check": "ranura R1 limpia en las esquinas",
+   "ok": true,
+   "resto_mm2": 0.0
+  },
+  {
+   "check": "ranura R2 limpia en las esquinas",
+   "ok": true,
+   "resto_mm2": 0.0
+  },
+  {
+   "check": "ranura A1 limpia en las esquinas",
+   "ok": true,
+   "resto_mm2": 0.0
+  },
+  {
+   "check": "ranura A2 limpia en las esquinas",
+   "ok": true,
+   "resto_mm2": 0.0
+  },
+  {
+   "check": "ranura C1 limpia en las esquinas",
+   "ok": true,
+   "resto_mm2": 0.0
+  },
+  {
+   "check": "ranura C2 limpia en las esquinas",
+   "ok": true,
+   "resto_mm2": 0.0
+  },
+  {
+   "check": "ranura F1 limpia en las esquinas",
+   "ok": true,
+   "resto_mm2": 0.0
+  },
+  {
+   "check": "ranura F2 limpia en las esquinas",
+   "ok": true,
+   "resto_mm2": 0.0
+  },
+  {
+   "check": "panel F: rincones de pestana limpios",
+   "ok": true,
+   "resto_mm2": 0.12
+  },
+  {
+   "check": "panel R: rincones de pestana limpios",
+   "ok": true,
+   "resto_mm2": 0.12
+  },
+  {
+   "check": "panel A: rincones de pestana limpios",
+   "ok": true,
+   "resto_mm2": 0.12
+  },
+  {
+   "check": "panel C: rincones de pestana limpios",
+   "ok": true,
+   "resto_mm2": 0.12
+  }
+ ],
+ "nesting": [
+  {
+   "plancha": 1,
+   "piezas": [
+    "L01",
+    "F",
+    "E1",
+    "E2",
+    "E3"
+   ],
+   "dentro_con_margen": true,
+   "separacion_min": 12.0,
+   "ocupa": [
+    10.0,
+    10.0,
+    2388.9,
+    1210.0
+   ]
+  },
+  {
+   "plancha": 2,
+   "piezas": [
+    "L02",
+    "C",
+    "T1"
+   ],
+   "dentro_con_margen": true,
+   "separacion_min": 12.0,
+   "ocupa": [
+    10.0,
+    10.0,
+    2375.9,
+    1210.0
+   ]
+  },
+  {
+   "plancha": 3,
+   "piezas": [
+    "Piso",
+    "R",
+    "A",
+    "T2",
+    "T3"
+   ],
+   "dentro_con_margen": true,
+   "separacion_min": 12.0,
+   "ocupa": [
+    10.0,
+    10.0,
+    1753.0,
+    1210.0
+   ]
+  }
+ ],
+ "nc": [
+  {
+   "archivo": "trineo_plancha1_t15_plana8.nc",
+   "lineas": 160843,
+   "minutos": 84
+  },
+  {
+   "archivo": "trineo_plancha2_t15_plana8.nc",
+   "lineas": 162909,
+   "minutos": 84
+  },
+  {
+   "archivo": "trineo_plancha3_t15_plana8.nc",
+   "lineas": 125553,
+   "minutos": 59
+  },
+  {
+   "archivo": "trineo_probeta_t15_plana8.nc",
+   "lineas": 14519,
+   "minutos": 11
+  }
+ ]
+}
