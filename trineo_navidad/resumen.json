@@ -259,12 +259,12 @@
  "nc": [
   {
    "archivo": "trineo_plancha1_t15_plana8.nc",
-   "lineas": 160470,
+   "lineas": 160074,
    "minutos": 85
   },
   {
    "archivo": "trineo_plancha2_t15_plana8.nc",
-   "lineas": 162536,
+   "lineas": 162140,
    "minutos": 85
   },
   {

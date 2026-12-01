@@ -75,7 +75,10 @@ Los valores exactos están en `resumen.json` (`comprobaciones`).
 - **Puentes** de 10 × 3 mm: 8 en cada lateral, 6 en cada panel, travesaño y el piso, y 3 en cada escuadra. Nunca caen sobre las pestañas.
 - **Pasadas:** de 2 mm, con entrada en rampa 1:10, hasta **Z -15.3**, que pasa 0.3 mm a la mesa de sacrificio.
 - **Formato:** el mismo de los .nc que ya funcionan en esta máquina: `G90G21`, `G0Z25.`, `M3S18000` … `M5`, `G0X0Y0`, `M2`.
-- **Cero:** **X0 Y0 en la esquina inferior izquierda de la plancha** y Z0 en la cara superior.
+- **Orientación (v3):** la NK300 de este taller tiene unos **1350 mm de recorrido en X**; el eje largo es Y. Por eso la plancha va **a lo largo de Y**: en el NC ocupa **X 0…1220 e Y 0…2440**. La v2, con la plancha a lo largo de X, se paraba al llegar a X de máquina 1350.
+- **Cero:** **X0 Y0 en la esquina inferior izquierda de la plancha**, mirada en la máquina, y Z0 en la cara superior.
+- **Límites:** desde el cero, la máquina necesita **1215 mm libres en X y 2430 en Y**.
+- **NcStudio:** pon **«Ignore Prog. F» y «Ignore Prog. S» en No**. Si no, el control ignora los F y S del programa y usa su «Feedrate» (25000 mm/min en la foto del taller).
 
 **Parámetros:** S18000, F2200 en XY, F650 en rampas y bajadas, Z de seguridad 25 y Z de traslado 5.
 

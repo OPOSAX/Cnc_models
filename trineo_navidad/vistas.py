@@ -35,9 +35,9 @@ def fillg(ax, g, **kw):
 
 
 # 1) nesting + trayectorias por plancha
-fig, axs = plt.subplots(3, 1, figsize=(15, 23), dpi=90)
+fig, axs = plt.subplots(1, 3, figsize=(21, 15), dpi=90)
 for i, (ax, sh) in enumerate(zip(axs, G["sheets"])):
-    ax.add_patch(plt.Rectangle((0, 0), *cad.SHEET, fill=True, fc="#f3e6cf", ec="k", lw=1))
+    ax.add_patch(plt.Rectangle((0, 0), *cad.SHEET_NC, fill=True, fc="#f3e6cf", ec="k", lw=1))
     for pc in sh:
         fillg(ax, pc["outer"], color="#cfe0f2", ec="#1f4e79", lw=.6)
         for h in pc["holes"]: fillg(ax, h, color="#f3e6cf", ec="#1f4e79", lw=.5)
@@ -46,8 +46,8 @@ for i, (ax, sh) in enumerate(zip(axs, G["sheets"])):
     lc = LineCollection(cut, array=zc, cmap="viridis", lw=.25); ax.add_collection(lc)
     ax.add_collection(LineCollection(rap, colors="0.55", lw=.2))
     ax.plot(0, 0, "r+", ms=16, mew=2); ax.annotate("X0 Y0", (0, 0), (10, -45), color="r")
-    ax.set_xlim(-40, 2480); ax.set_ylim(-70, 1260); ax.set_aspect("equal")
-    ax.set_title(f"Plancha {i + 1} (2440 x 1220 x {t:g}) - {', '.join(p['name'] for p in sh)} - trayectorias (color = Z)")
+    ax.set_xlim(-60, cad.SHEET_NC[0] + 40); ax.set_ylim(-80, cad.SHEET_NC[1] + 40); ax.set_aspect("equal")
+    ax.set_title(f"Plancha {i + 1}: {', '.join(p['name'] for p in sh)}\n(X 0-{cad.SHEET_NC[0]:.0f}, Y 0-{cad.SHEET_NC[1]:.0f}; color = Z)")
 fig.tight_layout(); fig.savefig(os.path.join(HERE, "img", "nesting_trayectorias.png"), facecolor="white"); plt.close(fig)
 
 # 2) lateral con encastres y secciones de paneles (vista lateral)

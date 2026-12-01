@@ -129,7 +129,9 @@ def check(path, parts, sheet_box):
             x0p, y0p, x1p, y1p = pc["outer"].bounds
             for b in br:
                 c = b.centroid
-                if min(c.y - y0p, y1p - c.y) < 40: iss.append(f"{pc['name']}: puente en el extremo de la pieza (zona de pestanas) en {[round(c.x), round(c.y)]}")
+                # las pestanas estan en los lados CORTOS de la pieza (extremos del largo de 1200)
+                d_end = min(c.x - x0p, x1p - c.x) if (x1p - x0p) > (y1p - y0p) else min(c.y - y0p, y1p - c.y)
+                if d_end < 40: iss.append(f"{pc['name']}: puente en el extremo de la pieza (zona de pestanas) en {[round(c.x), round(c.y)]}")
     print(f"{os.path.basename(path)}: {len(mv)} movimientos, Z minima {zmin:g}, ranuras/calados completos {holes_ok}/{holes_n}, "
           f"puentes por contorno {' '.join(outer_rep)}, puentes que sujetan {' '.join(hold)}, problemas {len(iss)}")
     for i in iss[:6]: print("    ", i)
@@ -138,7 +140,7 @@ def check(path, parts, sheet_box):
 
 if __name__ == "__main__":
     ok = True
-    sheet = box(0, 0, *cad.SHEET)
+    sheet = box(0, 0, *cad.SHEET_NC)
     for i, sh in enumerate(G["sheets"]):
         ok &= check(os.path.join(cad.HERE, "nc", f"trineo_plancha{i + 1}_t{t:g}_plana{d:g}.nc"), sh, sheet)
     ok &= check(os.path.join(cad.HERE, "nc", f"trineo_probeta_t{t:g}_plana{d:g}.nc"), G["probeta"], box(0, 0, 520, 200))

@@ -29,6 +29,16 @@ import logo_nk300 as N     # noqa: E402  formato NK300 y parametros de corte
 import trineo as TR        # noqa: E402  pocket_hole, levels
 
 SHEET = (2440.0, 1220.0)
+# La NK300 de este taller tiene ~1350 mm de recorrido en X y el eje largo es Y: la plancha va a lo LARGO
+# DE Y. El nesting se hace con la plancha horizontal y al final se gira 90 grados (giro, no espejo):
+# X_nc = y, Y_nc = 2440 - x. En el NC la plancha ocupa X 0..1220, Y 0..2440 y X0 Y0 es su esquina inferior izquierda.
+ROT = True
+SHEET_NC = (SHEET[1], SHEET[0]) if ROT else SHEET
+
+
+def to_nc(g):
+    if not ROT: return g
+    return affinity.translate(affinity.rotate(g, -90, origin=(0, 0)), 0, SHEET[0])
 # Separacion entre piezas: dos cortes de fresa (2 x (r + EXTRA)) + un alma de madera de ~6 mm, para que los
 # puentes de los lados enfrentados se agarren a madera y no a un corte. Margen 10 mm en Y (las piezas de
 # 1200 en una plancha de 1220 no permiten mas, como dice el PDF) y 15 mm en X.
@@ -244,6 +254,7 @@ def nest(P):
         bx = unary_union([q["outer"] for q in sh]).bounds
         rep.append(dict(plancha=i + 1, piezas=[q["name"] for q in sh], dentro_con_margen=ok, separacion_min=round(gaps, 1),
                         ocupa=[round(v, 1) for v in bx]))
+    sheets = [[dict(q, outer=to_nc(q["outer"]), holes=[to_nc(h) for h in q["holes"]]) for q in sh] for sh in sheets]
     return sheets, rep
 
 
@@ -302,7 +313,8 @@ def tab_points(part):
     if k.startswith("L"):        # lateral: 8 repartidos por el contorno, pero no en el canto de abajo (junto al borde de la plancha)
         L = o.exterior.length
         cand = [o.exterior.interpolate(i * L / 400) for i in range(400)]
-        cand = [p for p in cand if p.y > y0 + 25]
+        edge = box(0, 0, *SHEET_NC).exterior
+        cand = [p for p in cand if edge.distance(p) > 30]     # no en el canto junto al borde de la plancha
         idx = [int((i + 0.5) * len(cand) / 8) for i in range(8)]
         return [cand[i] for i in idx]
     if k.startswith("E"):        # escuadra: medio de los dos catetos y de la diagonal
