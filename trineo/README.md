@@ -4,7 +4,11 @@ Se corta **de lado a lado** uno de los costados del trineo de la plantilla láse
 
 ![costado](img/trineo_costado_600mm_plana8.png)
 
-## Programa
+## Programas
+**Fresa de punta de bola** de 8 mm (la de la última foto): `nc/trineo_costado_600mm_bola8.nc`, unos 51 minutos. Como la punta es redonda, el corte baja **hasta -16.3 mm**, un radio más que el espesor. Así la pared sale recta hasta la cara de abajo. Hace falta una **mesa de sacrificio de al menos 6 mm**: la fresa entra 4.3 mm en ella.
+
+**Fresa plana** de 8 mm: `nc/trineo_costado_600mm_plana8.nc`. Datos:
+
 `nc/trineo_costado_600mm_plana8.nc`. Es un solo programa, con una sola fresa, y tarda unos 38 minutos. Ese tiempo no cuenta las aceleraciones: en la máquina será algo mayor.
 
 | | |

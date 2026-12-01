@@ -12,7 +12,10 @@ from shapely.ops import unary_union
 from shapely.prepared import prep
 import trineo as T
 
-ap = argparse.ArgumentParser(); ap.add_argument("nc"); ap.add_argument("--fresa", type=float, required=True); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument("nc"); ap.add_argument("--fresa", type=float, required=True)
+ap.add_argument("--punta", choices=["plana", "bola"], default="plana"); a = ap.parse_args()
+if a.punta == "bola": T.THROUGH = a.fresa / 2 + 0.3
+# una fresa de bola es un subconjunto de la plana del mismo diametro: si la plana no corta madera, la bola tampoco
 outer, holes = pickle.load(open(a.nc.replace(".nc", ".geom.pkl"), "rb"))
 mat = T.material(outer, holes)
 r = a.fresa / 2; TOL = 0.02
@@ -50,6 +53,9 @@ for g, A, B in moves:
     if pm.intersects(seg.buffer(r - TOL, 8)):
         pen = r - mat.distance(seg); worst = max(worst, pen); issues.append(f"corta madera {pen:.3f} mm {A}->{B}")
 if abs(zmin + T.THICK + T.THROUGH) > 1e-6: issues.append(f"Z minima {zmin}")
+if a.punta == "bola":
+    # la bola tiene que llegar con todo su ancho a la cara de abajo: punta <= -(THICK + r)
+    if zmin > -(T.THICK + a.fresa / 2) + 1e-6: issues.append("la bola no atraviesa con todo su ancho")
 # puentes: en el contorno exterior, a Z final, hay tramos que suben a -THICK+TAB_H
 ztab = -T.THICK + T.TAB_H
 lifts = sum(1 for g, A, B in moves if g == "1" and abs(A[2] - (-T.THICK - T.THROUGH)) < 1e-6 and abs(B[2] - ztab) < 1e-6)

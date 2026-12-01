@@ -204,10 +204,14 @@ def material(outer, holes):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("img"); ap.add_argument("--alto", type=float, default=600); ap.add_argument("--fresa", type=float, default=8)
+    ap.add_argument("--punta", choices=["plana", "bola"], default="plana")
     a = ap.parse_args()
+    if a.punta == "bola":
+        # con punta de bola, para que la pared salga recta hasta la cara de abajo la punta baja un radio mas
+        THROUGH = a.fresa / 2 + 0.3
     nc, outer, holes, P, rep = build(a.img, a.alto, a.fresa)
     os.makedirs(os.path.join(HERE, "nc"), exist_ok=True)
-    name = f"trineo_costado_{a.alto:g}mm_plana{a.fresa:g}.nc"
+    name = f"trineo_costado_{a.alto:g}mm_{a.punta}{a.fresa:g}.nc"
     txt = nc.end()
     open(os.path.join(HERE, "nc", name), "w", newline="").write(txt)
     x0, y0, x1, y1 = outer.bounds
