@@ -80,7 +80,12 @@ Los valores exactos están en `resumen.json` (`comprobaciones`).
 - **Límites:** desde el cero, la máquina necesita **1215 mm libres en X y 2430 en Y**.
 - **NcStudio:** pon **«Ignore Prog. F» y «Ignore Prog. S» en No**. Si no, el control ignora los F y S del programa y usa su «Feedrate» (25000 mm/min en la foto del taller).
 
-**Parámetros:** S18000, F2200 en XY, F650 en rampas y bajadas, Z de seguridad 25 y Z de traslado 5.
+**Parámetros:** S18000, F2200 en XY, F650 en rampas y bajadas, Z de seguridad 25 y **Z de traslado 15** (en la v4 subió de 5 a 15).
+
+**Lección de la primera plancha 1:** el NcStudio tenía **Ignore Prog. F = Yes** (Feedrate 25000 × 40 % = 10000 mm/min) e **Ignore Prog. S = Yes** (18000 × 70 % = 12600 rpm).
+- **Carga por diente:** 10000 / (12600 × 2) ≈ **0.40 mm**, frente a los **0.06** previstos, casi 7 veces más.
+- **Consecuencias:** fuerzas enormes, la plancha se movió, una pasada en rápido rayó la madera y la fresa se quebró.
+- **Antes de cortar:** Ignore Prog. F/S en **No**, overrides al **100 %**, y la plancha **plana y atornillada**.
 
 **Probeta**
 - Una placa de 330 × 110 con 4 ranuras de holgura 0.1 / 0.2 / 0.3 / 0.4 mm, marcadas con 1 a 4 muescas encima.

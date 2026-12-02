@@ -12,7 +12,7 @@
   "over": 3.6,
   "finish_feed": 1800,
   "safe_z": 25.0,
-  "travel_z": 5.0,
+  "travel_z": 15.0,
   "ramp": 0.1,
   "d": 8.0
  },
@@ -260,17 +260,17 @@
   {
    "archivo": "trineo_plancha1_t15_plana8.nc",
    "lineas": 160074,
-   "minutos": 85
+   "minutos": 86
   },
   {
    "archivo": "trineo_plancha2_t15_plana8.nc",
    "lineas": 162140,
-   "minutos": 85
+   "minutos": 86
   },
   {
    "archivo": "trineo_plancha3_t15_plana8.nc",
    "lineas": 125553,
-   "minutos": 58
+   "minutos": 59
   },
   {
    "archivo": "trineo_probeta_t15_plana8.nc",

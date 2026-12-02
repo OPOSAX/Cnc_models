@@ -404,6 +404,9 @@ def main():
     a = ap.parse_args()
     t, c, d = a.t, a.holgura, a.fresa; r = d / 2
     P = N.cut_params(d)
+    # traslados entre ranuras/piezas a 15 mm sobre la cara (no 5): una plancha de 2440 puede estar algo
+    # combada o levantarse al cortar, y un G0 a 5 mm la puede rayar o arrastrar
+    P["travel_z"] = 15.0
     pieces = all_pieces(t, c, r)
     chk, secs = checks(pieces, t, c, r)
     sheets, nrep = nest(pieces)
