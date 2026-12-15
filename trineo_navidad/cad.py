@@ -48,6 +48,16 @@ TAB_W, TAB_H = 10.0, 3.0           # puentes de sujecion (ancho, alto)
 EXTRA = 0.05
 LIG_MIN = 30.0                      # ligamento minimo ranura - borde/calado (PDF pag. 6)
 
+# Canal para neon flex LED (6 x 12 mm, curvatura horizontal) en la cara EXTERIOR de los laterales
+NEON = True
+NEON_W = 8.0          # ancho del canal = fresa de 8 mm en una pasada (el neon de 6 mm entra con 1 mm por lado)
+NEON_D = 7.0          # profundidad (quedan 8 mm de madera debajo)
+NEON_EDGE = 15.0      # el eje del canal va a 15 mm del borde de la pieza
+NEON_RMIN = 30.0      # radio minimo de curvatura del eje (neon flex de curvatura horizontal)
+NEON_CLEAR = 6.0      # madera minima entre el canal y ranuras/calados
+NEON_MINSEG = 400.0   # tramos mas cortos se descartan (un solo tramo por lateral = un solo cable)
+CABLE_D = 10.0        # agujero pasante para el cable al inicio de cada tramo
+
 # Frontal: el PDF lo pone en X=1657.5, pero ahi su borde inferior y el extremo del piso salen por la
 # muesca del perfil (entre el cuerpo y la voluta de proa) y F1 queda a 13.8 mm del borde (< 30 mm).
 # Se reubica en X=1622.5 (35 mm hacia la cola): todo dentro del perfil y ligamento >= 35 mm.
@@ -109,8 +119,33 @@ def lateral(t, c, r):
         # + 2*EXTRA: las trayectorias dejan EXTRA por lado; asi la ranura real mide (60 + c) x (t + c)
         g, rc = rect_slot(x, z, 60 + c + 2 * EXTRA, t + c + 2 * EXTRA, ang, r)
         slots.append((name, g)); rects[name] = rc
-    holes = cal + [g for _, g in slots]
-    return dict(name="L", outer=outer, holes=holes, calados=cal, slots=slots, slot_rects=rects)
+    grooves, cables = neon_paths(outer, cal + [g for _, g in slots]) if NEON else ([], [])
+    holes = cal + cables + [g for _, g in slots]          # las ranuras siempre al final (las 8 ultimas)
+    return dict(name="L", outer=outer, holes=holes, calados=cal, slots=slots, slot_rects=rects, grooves=grooves, cables=cables)
+
+
+def neon_paths(outer, holes):
+    """Eje del canal del neon: a NEON_EDGE del borde, con curvas de radio >= NEON_RMIN, cortado donde quedaria
+    a menos de NEON_CLEAR de una ranura o calado. Devuelve (tramos LineString, agujeros del cable)."""
+    R = NEON_RMIN
+    g0 = outer.buffer(-NEON_EDGE, join_style=1)
+    g1 = g0.buffer(-R, join_style=1).buffer(R, join_style=1)                 # convexas con radio >= R
+    g2 = g1.buffer(R, join_style=1).buffer(-R, join_style=1)                 # concavas con radio >= R
+    g2 = g2.intersection(outer.buffer(-(NEON_EDGE - 3.0), join_style=1))     # nunca a menos de 12 mm del borde
+    keep_out = unary_union(holes).buffer(NEON_W / 2 + NEON_CLEAR)
+    segs = []
+    for comp in getattr(g2, "geoms", [g2]):
+        if comp.is_empty or comp.geom_type != "Polygon": continue
+        ln = LineString(comp.exterior.coords).simplify(0.2)
+        cut = ln.difference(keep_out)
+        for q in getattr(cut, "geoms", [cut]):
+            if q.geom_type == "LineString" and q.length >= NEON_MINSEG: segs.append(q)
+    # tramos que quedaron partidos en el punto de inicio del anillo: unirlos
+    from shapely.ops import linemerge
+    merged = linemerge(segs) if segs else segs
+    segs = [q for q in getattr(merged, "geoms", [merged]) if q.length >= NEON_MINSEG] if segs else []
+    cables = [Point(q.coords[0]).buffer(CABLE_D / 2, 32) for q in segs]
+    return segs, cables
 
 
 # ------------------------------------------------------------------ paneles
@@ -157,7 +192,13 @@ def piso_w(t):
 def all_pieces(t, c, r):
     P = {}
     lat = lateral(t, c, r)
-    P["L01"] = dict(lat, name="L01"); P["L02"] = dict(lat, name="L02")
+    P["L01"] = dict(lat, name="L01")
+    # L02 se corta en ESPEJO: asi la cara de arriba al cortar (la del canal del neon) queda por fuera al montar
+    mir = lambda g: affinity.scale(g, -1, 1, origin=(1000, 0))
+    P["L02"] = dict(lat, name="L02", outer=mir(lat["outer"]), holes=[mir(h) for h in lat["holes"]],
+                    calados=[mir(h) for h in lat["calados"]], slots=[(n, mir(g)) for n, g in lat["slots"]],
+                    slot_rects={k: mir(v) for k, v in lat["slot_rects"].items()},
+                    grooves=[mir(g) for g in lat.get("grooves", [])], cables=[mir(g) for g in lat.get("cables", [])])
     W = 1200.0              # cuerpo 1200 - 2t = ancho interior (PDF pag. 11)
     P["F"] = panel("F", W, 380, [80, 300], t, r)
     P["R"] = panel("R", W, 370, [95, 275], t, r)
@@ -207,6 +248,15 @@ def checks(P, t, c, r):
         cut = g.buffer(-R, join_style=1).buffer(R, join_style=1)
         left = lat["slot_rects"][name].difference(cut).area
         out.append(dict(check=f"ranura {name} limpia en las esquinas", ok=left < 2.0, resto_mm2=round(left, 2)))
+    # 5) canal del neon
+    if NEON and lat.get("grooves"):
+        gr = unary_union([ln.buffer(NEON_W / 2) for ln in lat["grooves"]])
+        holes_all = unary_union(lat["calados"] + [g for _, g in lat["slots"]])
+        d_edge = min(outer.exterior.distance(ln) for ln in lat["grooves"])
+        d_hole = holes_all.distance(gr)
+        out.append(dict(check="canal neon: dentro de la pieza y lejos de ranuras/calados", ok=outer.buffer(-3).contains(gr) and d_hole >= NEON_CLEAR - 0.05,
+                        tramos=len(lat["grooves"]), largo_total_mm=round(sum(l.length for l in lat["grooves"])),
+                        eje_a_borde_min=round(d_edge, 1), madera_a_ranura_o_calado_min=round(d_hole, 1)))
     # 4) la raiz de las pestanas queda limpia (el cuerpo apoya al ras del lateral)
     for k in ("F", "R", "A", "C"):
         g = P[k]["outer"]; closed = g.buffer(R, join_style=1).buffer(-R, join_style=1)
@@ -225,11 +275,12 @@ def nest(P):
     """Devuelve [plancha] = lista de (nombre, outer, holes) ya colocados (mm de plancha)."""
     def put(key, x, y, rot=False):
         pc = P[key]
-        geoms = [pc["outer"]] + list(pc["holes"])
+        ng = len(pc.get("grooves", []))
+        geoms = [pc["outer"]] + list(pc.get("grooves", [])) + list(pc["holes"])
         if rot: geoms = [affinity.rotate(g, 90, origin=(0, 0)) for g in geoms]
         minx, miny = geoms[0].bounds[0], geoms[0].bounds[1]
         geoms = [affinity.translate(g, x - minx, y - miny) for g in geoms]
-        return dict(name=pc["name"], outer=geoms[0], holes=geoms[1:], kind=key)
+        return dict(name=pc["name"], outer=geoms[0], grooves=geoms[1:1 + ng], holes=geoms[1 + ng:], kind=key)
     m, s, mx = MARGIN, GAP, MARGIN_X
     sheets = []
     lat_w = P["L01"]["outer"].bounds[2] - P["L01"]["outer"].bounds[0]
@@ -254,7 +305,8 @@ def nest(P):
         bx = unary_union([q["outer"] for q in sh]).bounds
         rep.append(dict(plancha=i + 1, piezas=[q["name"] for q in sh], dentro_con_margen=ok, separacion_min=round(gaps, 1),
                         ocupa=[round(v, 1) for v in bx]))
-    sheets = [[dict(q, outer=to_nc(q["outer"]), holes=[to_nc(h) for h in q["holes"]]) for q in sh] for sh in sheets]
+    sheets = [[dict(q, outer=to_nc(q["outer"]), holes=[to_nc(h) for h in q["holes"]],
+                    grooves=[to_nc(g) for g in q.get("grooves", [])]) for q in sh] for sh in sheets]
     return sheets, rep
 
 
@@ -332,11 +384,41 @@ def tab_points(part):
     return pts
 
 
+def groove(nc, ln, P):
+    """Canal abierto a lo largo de ln hasta -NEON_D, en pasadas de 'step', ida y vuelta; cada pasada entra en
+    rampa sobre lo ya cortado (solo baja 'step' de material nuevo)."""
+    pts = list(ln.coords)
+    lv = []; z = 0.0
+    while z > -NEON_D + 1e-6: z = max(-NEON_D, z - P["step"]); lv.append(z)
+    nc.travel(pts[0][0], pts[0][1], P["travel_z"])
+    prev = 0.0; fwd = True
+    for zl in lv:
+        seq = pts if fwd else pts[::-1]
+        if nc.z > prev + 0.5: nc.plunge(prev + 0.5)
+        z0 = min(nc.z, prev + 0.5); acc = 0.0
+        for a, b in zip(seq[:-1], seq[1:]):
+            acc += math.dist(a, b)
+            nc.feed(b[0], b[1], max(zl, z0 - acc * P["ramp"]))
+        # si el tramo es muy corto para la rampa, terminar de bajar en el extremo
+        if nc.z > zl + 1e-6: nc.feed(nc.x, nc.y, zl)
+        # repaso a fondo del tramo de rampa: volver por el mismo camino
+        prev = zl; fwd = not fwd
+    # la ultima pasada termina a fondo; repasar el tramo de rampa de la ultima pasada en sentido contrario
+    seq = pts if fwd else pts[::-1]
+    for b in seq[1:]:
+        nc.feed(b[0], b[1], -NEON_D)
+    nc.travel(nc.x, nc.y, P["travel_z"])
+
+
 def build_nc(sheet_parts, P, thick, title):
     r = P["d"] / 2
     TR.THICK, TR.THROUGH = thick, 0.3
     Lg.TRAVEL_Z = P["travel_z"]; Lg.RAMP = P["ramp"]
     nc = N.NK300(P, title); nc.cur_feed = P["feed"]
+    # 0) canal del neon (con la plancha entera, antes de cualquier corte pasante)
+    for part in sheet_parts:
+        for ln in part.get("grooves", []):
+            groove(nc, ln, P)
     # 1) ranuras y calados de todas las piezas (antes que los contornos)
     for part in sheet_parts:
         for h in sorted(part["holes"], key=lambda g: (-round(g.centroid.y / 50), g.centroid.x)):

@@ -182,6 +182,14 @@
    "resto_mm2": 0.0
   },
   {
+   "check": "canal neon: dentro de la pieza y lejos de ranuras/calados",
+   "ok": true,
+   "tramos": 1,
+   "largo_total_mm": 6220,
+   "eje_a_borde_min": 11.8,
+   "madera_a_ranura_o_calado_min": 16.4
+  },
+  {
    "check": "panel F: rincones de pestana limpios",
    "ok": true,
    "resto_mm2": 0.12
@@ -259,13 +267,13 @@
  "nc": [
   {
    "archivo": "trineo_plancha1_t15_plana8.nc",
-   "lineas": 160074,
-   "minutos": 86
+   "lineas": 162692,
+   "minutos": 101
   },
   {
    "archivo": "trineo_plancha2_t15_plana8.nc",
-   "lineas": 162140,
-   "minutos": 86
+   "lineas": 165180,
+   "minutos": 100
   },
   {
    "archivo": "trineo_plancha3_t15_plana8.nc",

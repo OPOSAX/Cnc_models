@@ -13,6 +13,19 @@ Se hizo a partir del PDF *Trineo_navideno_CNC_Revision_02.pdf*, en **terciado de
 
 La estructura portante (bastidor y anclajes al carro) **no** está incluida y requiere su propio cálculo, como dice el PDF.
 
+## Canal para neón LED (v5)
+- **Qué se hace:** un canal de **8 mm de ancho × 7 mm de profundidad** en la **cara exterior** de cada lateral, para **neón flex LED de 6 × 12 mm y curvatura horizontal** (*top bend*).
+  - Va a 15 mm del borde, con curvas de radio ≥ 30 mm, y deja ≥ 6 mm de madera hasta ranuras y calados.
+  - Es **un tramo continuo de unos 6.2 m por lateral**: rodea cola, asiento, proa y patín.
+  - Tiene **un agujero pasante de Ø10** para el cable, en la punta de la cola.
+- **L02 se corta en espejo,** para que su canal también quede por fuera al montar.
+- **Orden de corte:** el canal se hace **primero**, con la plancha entera, y después las ranuras, calados y contornos.
+- **Qué comprar:**
+  - Unos **13 m de neón flex 12 V** de 6 × 12 mm y curvatura horizontal (dos rollos de 5 m más uno extra, o un rollo de 15 m).
+  - Su fuente de 12 V y tapas de los extremos.
+  - Usa **12 V, no 220 V**: el de 12 V se corta cada pocos centímetros y es seguro.
+- **Si el neón que compres mide otra cosa:** cambia `NEON_W`/`NEON_D` en `cad.py`, o dime la medida y lo regenero.
+
 ## Piezas (13 DXF a escala 1:1, en mm, en `dxf/`)
 | Pieza | Cant. | Medida de corte | Notas |
 |---|---|---|---|

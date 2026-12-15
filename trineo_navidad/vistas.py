@@ -41,6 +41,8 @@ for i, (ax, sh) in enumerate(zip(axs, G["sheets"])):
     for pc in sh:
         fillg(ax, pc["outer"], color="#cfe0f2", ec="#1f4e79", lw=.6)
         for h in pc["holes"]: fillg(ax, h, color="#f3e6cf", ec="#1f4e79", lw=.5)
+        for ln in pc.get("grooves", []):
+            ax.plot(*ln.xy, color="#f39c12", lw=2.2, solid_capstyle="round")
         c = pc["outer"].centroid; ax.text(c.x, c.y, pc["name"], ha="center", va="center", fontsize=13, weight="bold")
     cut, zc, rap = moves(os.path.join(HERE, "nc", f"trineo_plancha{i + 1}_t{t:g}_plana{d:g}.nc"))
     lc = LineCollection(cut, array=zc, cmap="viridis", lw=.25); ax.add_collection(lc)
@@ -55,6 +57,9 @@ lat = G["pieces"]["L01"]; secs = G["secs"]
 fig, ax = plt.subplots(figsize=(16, 8.5), dpi=100)
 fillg(ax, lat["outer"], color="#dbe8f5", ec="#1f4e79", lw=.8)
 for h in lat["calados"]: fillg(ax, h, color="white", ec="#1f4e79", lw=.6)
+for ln in lat.get("grooves", []):
+    ax.plot(*ln.xy, color="#f39c12", lw=3, solid_capstyle="round", label="canal neon (8 x 7 mm, cara exterior)")
+for cb in lat.get("cables", []): fillg(ax, cb, color="k")
 for name, g in lat["slots"]:
     fillg(ax, g, color="#c0392b", ec="#7b241c", lw=.6)
     c = g.centroid; ax.annotate(name, (c.x, c.y), (c.x + 25, c.y + 25), fontsize=11, color="#7b241c", weight="bold")

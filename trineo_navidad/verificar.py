@@ -42,7 +42,11 @@ def parse(path):
 def check(path, parts, sheet_box):
     mv, iss = parse(path)
     mat = unary_union([pc["outer"].difference(unary_union(pc["holes"])) if pc["holes"] else pc["outer"] for pc in parts])
-    pm = prep(mat); zmin = 0; worst = 0
+    # canal del neon: ahi la fresa puede entrar hasta -NEON_D (ni mas hondo ni fuera del eje)
+    grooves = [g for pc in parts for g in pc.get("grooves", [])]
+    gro = unary_union([g.buffer(r + 0.05) for g in grooves]) if grooves else None
+    mat_g = mat.difference(gro) if gro is not None else mat
+    pm = prep(mat); pmg = prep(mat_g); zmin = 0; worst = 0; ngro = 0
     deep = []
     for g, A, B in mv:
         zmin = min(zmin, A[2], B[2])
@@ -53,10 +57,20 @@ def check(path, parts, sheet_box):
         if min(A[2], B[2]) >= 0: continue
         seg = LineString([A[:2], B[:2]]) if (A[0], A[1]) != (B[0], B[1]) else Point(A[:2])
         if not sheet_box.buffer(-r + 1e-6).covers(seg): iss.append(f"fuera de la plancha {A}->{B}")
-        if pm.intersects(seg.buffer(r - TOL, 8)):
-            pen = r - mat.distance(seg); worst = max(worst, pen); iss.append(f"corta madera {pen:.3f} {A}->{B}")
+        z = min(A[2], B[2])
+        in_groove = gro is not None and z >= -cad.NEON_D - 1e-6
+        if in_groove: ngro += 1
+        if (pmg if in_groove else pm).intersects(seg.buffer(r - TOL, 8)):
+            ref = mat_g if in_groove else mat
+            pen = r - ref.distance(seg); worst = max(worst, pen); iss.append(f"corta madera {pen:.3f} {A}->{B}")
         if abs(A[2] - ZEND) < 1e-6 and abs(B[2] - ZEND) < 1e-6: deep.append(seg)
     if abs(zmin - ZEND) > 1e-6: iss.append(f"Z minima {zmin}")
+    if grooves:
+        gd = [LineString([A[:2], B[:2]]) for g_, A, B in mv if g_ == "1" and abs(A[2] + cad.NEON_D) < 1e-6 and abs(B[2] + cad.NEON_D) < 1e-6 and A[:2] != B[:2]]
+        gcov = unary_union([q.buffer(0.5) for q in gd])
+        for g in grooves:
+            left = g.difference(gcov).length
+            if left > 1.0: iss.append(f"canal neon sin llegar a -{cad.NEON_D} en {left:.0f} mm")
     swept = unary_union([s.buffer(r - 0.01, 8) for s in deep])
     path_cov = unary_union([s.buffer(0.6, 4) for s in deep])     # por donde paso el centro de la fresa a fondo
     R = r + 0.05
