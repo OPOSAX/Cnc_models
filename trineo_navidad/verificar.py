@@ -5,15 +5,18 @@ Por plancha:
   - EXACTO: con Z < 0 la fresa (radio r) nunca entra en la madera de ninguna pieza;
   - cada ranura y calado queda vaciado/recortado a fondo (cobertura de los movimientos a Z final);
   - el contorno exterior de cada pieza queda cortado a fondo salvo en los puentes (8 / 6 / 3 por pieza).
-Uso: python3 verificar.py
+  - trineo2 (dibujo tallado): la fresa solo baja hasta -fondo dentro de la zona de fondo rebajado, y esa zona
+    queda rebajada a fondo en todo lo que la fresa alcanza.
+Uso: python3 verificar.py [nc2/_geom.pkl]
 """
-import os, re, pickle, math
+import os, re, pickle, math, sys
 from shapely.geometry import LineString, Point, box
 from shapely.ops import unary_union
 from shapely.prepared import prep
 import cad
 
-G = pickle.load(open(os.path.join(cad.HERE, "nc", "_geom.pkl"), "rb"))
+G = pickle.load(open(os.path.join(cad.HERE, sys.argv[1] if len(sys.argv) > 1 else os.path.join("nc", "_geom.pkl")), "rb"))
+PK_D = G.get("pocket_depth", 0.0); NEON_D = G.get("neon_d", cad.NEON_D); NSLOTS = G.get("nslots", len(cad.SLOTS))
 t, d = G["t"], G["d"]; r = d / 2; TOL = 0.02; ZEND = -(t + G.get("through", 0.3)); TIP = G.get("tip", "plana")
 
 
@@ -46,7 +49,11 @@ def check(path, parts, sheet_box):
     grooves = [g for pc in parts for g in pc.get("grooves", [])]
     gro = unary_union([g.buffer(r + 0.05) for g in grooves]) if grooves else None
     mat_g = mat.difference(gro) if gro is not None else mat
-    pm = prep(mat); pmg = prep(mat_g); zmin = 0; worst = 0; ngro = 0
+    # fondo rebajado del dibujo: ahi la fresa puede bajar hasta -PK_D
+    pks = unary_union([g for pc in parts for g in pc.get("pockets", [])]) if PK_D else None
+    if pks is not None and pks.is_empty: pks = None
+    mat_p = mat_g.difference(pks.buffer(0.02)) if pks is not None else mat_g
+    pm = prep(mat); pmg = prep(mat_g); pmp = prep(mat_p); zmin = 0; worst = 0; ngro = 0; pk_bottom = []
     deep = []
     for g, A, B in mv:
         zmin = min(zmin, A[2], B[2])
@@ -60,19 +67,28 @@ def check(path, parts, sheet_box):
         # en las piezas de 1200 de una plancha de 1220: corta aire sobre la mesa de sacrificio)
         if not sheet_box.covers(seg): iss.append(f"fuera de la plancha {A}->{B}")
         z = min(A[2], B[2])
-        in_groove = gro is not None and z >= -cad.NEON_D - 1e-6
+        in_groove = gro is not None and z >= -NEON_D - 1e-6
+        in_pk = pks is not None and z >= -PK_D - 1e-6
         if in_groove: ngro += 1
-        if (pmg if in_groove else pm).intersects(seg.buffer(r - TOL, 8)):
-            ref = mat_g if in_groove else mat
+        ref, pref = (mat_p, pmp) if in_pk else (mat_g, pmg) if in_groove else (mat, pm)
+        if pref.intersects(seg.buffer(r - TOL, 8)):
             pen = r - ref.distance(seg); worst = max(worst, pen); iss.append(f"corta madera {pen:.3f} {A}->{B}")
+        if in_pk and abs(A[2] + PK_D) < 1e-6 and abs(B[2] + PK_D) < 1e-6: pk_bottom.append(seg)
         if abs(A[2] - ZEND) < 1e-6 and abs(B[2] - ZEND) < 1e-6: deep.append(seg)
     if abs(zmin - ZEND) > 1e-6: iss.append(f"Z minima {zmin}")
+    pk_rep = ""
+    if pks is not None:
+        reach = pks.buffer(-r, join_style=1).buffer(r, join_style=1)
+        done = unary_union([q.buffer(r - 0.01, 8) for q in pk_bottom])
+        frac = done.intersection(reach).area / reach.area if reach.area else 1.0
+        pk_rep = f", fondo rebajado a -{PK_D:g}: {frac * 100:.1f} % de lo alcanzable ({reach.area / 1e6:.3f} m2)"
+        if frac < 0.97: iss.append(f"fondo rebajado incompleto: {frac * 100:.1f} %")
     if grooves:
-        gd = [LineString([A[:2], B[:2]]) for g_, A, B in mv if g_ == "1" and abs(A[2] + cad.NEON_D) < 1e-6 and abs(B[2] + cad.NEON_D) < 1e-6 and A[:2] != B[:2]]
+        gd = [LineString([A[:2], B[:2]]) for g_, A, B in mv if g_ == "1" and abs(A[2] + NEON_D) < 1e-6 and abs(B[2] + NEON_D) < 1e-6 and A[:2] != B[:2]]
         gcov = unary_union([q.buffer(0.5) for q in gd])
         for g in grooves:
             left = g.difference(gcov).length
-            if left > 1.0: iss.append(f"canal neon sin llegar a -{cad.NEON_D} en {left:.0f} mm")
+            if left > 1.0: iss.append(f"canal neon sin llegar a -{NEON_D} en {left:.0f} mm")
     swept = unary_union([s.buffer(r - 0.01, 8) for s in deep])
     path_cov = unary_union([s.buffer(0.6, 4) for s in deep])     # por donde paso el centro de la fresa a fondo
     R = r + 0.05
@@ -85,7 +101,7 @@ def check(path, parts, sheet_box):
         return [g for g in getattr(un, "geoms", [un]) if g.area > 1.0]
 
     for pc in parts:
-        nslots = len(cad.SLOTS) if pc.get("kind", "").startswith("L") else (len(pc["holes"]) if pc.get("kind") == "probeta" else 0)
+        nslots = NSLOTS if pc.get("kind", "").startswith("L") else (len(pc["holes"]) if pc.get("kind") == "probeta" else 0)
         for k, h in enumerate(pc["holes"]):
             holes_n += 1
             is_slot = k >= len(pc["holes"]) - nslots
@@ -149,7 +165,7 @@ def check(path, parts, sheet_box):
                 d_end = min(c.x - x0p, x1p - c.x) if (x1p - x0p) > (y1p - y0p) else min(c.y - y0p, y1p - c.y)
                 if d_end < 40: iss.append(f"{pc['name']}: puente en el extremo de la pieza (zona de pestanas) en {[round(c.x), round(c.y)]}")
     print(f"{os.path.basename(path)}: {len(mv)} movimientos, Z minima {zmin:g}, ranuras/calados completos {holes_ok}/{holes_n}, "
-          f"puentes por contorno {' '.join(outer_rep)}, puentes que sujetan {' '.join(hold)}, problemas {len(iss)}")
+          f"puentes por contorno {' '.join(outer_rep)}, puentes que sujetan {' '.join(hold)}{pk_rep}, problemas {len(iss)}")
     for i in iss[:6]: print("    ", i)
     return not iss
 
@@ -157,7 +173,8 @@ def check(path, parts, sheet_box):
 if __name__ == "__main__":
     ok = True
     sheet = box(0, 0, *cad.SHEET_NC)
+    pre, ncd, tag = G.get("prefix", "trineo"), G.get("ncdir", "nc"), G.get("tag", f"t{t:g}_{TIP}{d:g}")
     for i, sh in enumerate(G["sheets"]):
-        ok &= check(os.path.join(cad.HERE, "nc", f"trineo_plancha{i + 1}_t{t:g}_{TIP}{d:g}.nc"), sh, sheet)
-    ok &= check(os.path.join(cad.HERE, "nc", f"trineo_probeta_t{t:g}_{TIP}{d:g}.nc"), G["probeta"], box(0, 0, 520, 200))
+        ok &= check(os.path.join(cad.HERE, ncd, f"{pre}_plancha{i + 1}_{tag}.nc"), sh, sheet)
+    ok &= check(os.path.join(cad.HERE, ncd, f"{pre}_probeta_{tag}.nc"), G["probeta"], box(0, 0, 520, 200))
     print("TODO OK" if ok else "HAY PROBLEMAS")

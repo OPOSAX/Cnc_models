@@ -1,0 +1,314 @@
+{
+ "t": 15.0,
+ "holgura": 0.2,
+ "fresa": 12.7,
+ "fondo": 4.0,
+ "parametros": {
+  "rpm": 18000,
+  "flutes": 2,
+  "fz": 0.06,
+  "feed": 2000,
+  "plunge": 600,
+  "step": 2.0,
+  "over": 6.99,
+  "finish_feed": 1800,
+  "safe_z": 25.0,
+  "travel_z": 15.0,
+  "ramp": 0.1,
+  "d": 12.7
+ },
+ "comprobaciones": [
+  {
+   "check": "ranura R1",
+   "dentro": true,
+   "lig_borde": 108.2,
+   "lig_calado": 475.5,
+   "ok": true
+  },
+  {
+   "check": "ranura R2",
+   "dentro": true,
+   "lig_borde": 72.2,
+   "lig_calado": 673.8,
+   "ok": true
+  },
+  {
+   "check": "ranura A1",
+   "dentro": true,
+   "lig_borde": 207.3,
+   "lig_calado": 357.3,
+   "ok": true
+  },
+  {
+   "check": "ranura A2",
+   "dentro": true,
+   "lig_borde": 201.8,
+   "lig_calado": 364.4,
+   "ok": true
+  },
+  {
+   "check": "ranura C1",
+   "dentro": true,
+   "lig_borde": 267.2,
+   "lig_calado": 105.6,
+   "ok": true
+  },
+  {
+   "check": "ranura C2",
+   "dentro": true,
+   "lig_borde": 203.3,
+   "lig_calado": 255.6,
+   "ok": true
+  },
+  {
+   "check": "ranura F1",
+   "dentro": true,
+   "lig_borde": 102.4,
+   "lig_calado": 175.9,
+   "ok": true
+  },
+  {
+   "check": "ranura F2",
+   "dentro": true,
+   "lig_borde": 92.0,
+   "lig_calado": 327.1,
+   "ok": true
+  },
+  {
+   "check": "seccion respaldo dentro del perfil",
+   "ok": true,
+   "a_borde": 71.8,
+   "bounds": [
+    258.2,
+    535.7,
+    342.4,
+    932.2
+   ]
+  },
+  {
+   "check": "seccion asiento dentro del perfil",
+   "ok": true,
+   "a_borde": 113.3,
+   "bounds": [
+    327.5,
+    520.0,
+    807.5,
+    535.0
+   ]
+  },
+  {
+   "check": "seccion cierre dentro del perfil",
+   "ok": true,
+   "a_borde": 169.4,
+   "bounds": [
+    792.5,
+    230.0,
+    807.5,
+    520.0
+   ]
+  },
+  {
+   "check": "seccion frontal dentro del perfil",
+   "ok": true,
+   "a_borde": 54.9,
+   "bounds": [
+    1572.5,
+    230.0,
+    1587.5,
+    560.0
+   ]
+  },
+  {
+   "check": "seccion piso dentro del perfil",
+   "ok": true,
+   "a_borde": 45.0,
+   "bounds": [
+    807.5,
+    215.0,
+    1572.5,
+    230.0
+   ]
+  },
+  {
+   "check": "ranura R1 sobre su panel",
+   "ok": true
+  },
+  {
+   "check": "ranura R2 sobre su panel",
+   "ok": true
+  },
+  {
+   "check": "ranura A1 sobre su panel",
+   "ok": true
+  },
+  {
+   "check": "ranura A2 sobre su panel",
+   "ok": true
+  },
+  {
+   "check": "ranura C1 sobre su panel",
+   "ok": true
+  },
+  {
+   "check": "ranura C2 sobre su panel",
+   "ok": true
+  },
+  {
+   "check": "ranura F1 sobre su panel",
+   "ok": true
+  },
+  {
+   "check": "ranura F2 sobre su panel",
+   "ok": true
+  },
+  {
+   "check": "ranura R1 limpia en las esquinas",
+   "ok": true,
+   "resto_mm2": 0.0
+  },
+  {
+   "check": "ranura R2 limpia en las esquinas",
+   "ok": true,
+   "resto_mm2": 0.0
+  },
+  {
+   "check": "ranura A1 limpia en las esquinas",
+   "ok": true,
+   "resto_mm2": 0.0
+  },
+  {
+   "check": "ranura A2 limpia en las esquinas",
+   "ok": true,
+   "resto_mm2": 0.0
+  },
+  {
+   "check": "ranura C1 limpia en las esquinas",
+   "ok": true,
+   "resto_mm2": 0.0
+  },
+  {
+   "check": "ranura C2 limpia en las esquinas",
+   "ok": true,
+   "resto_mm2": 0.0
+  },
+  {
+   "check": "ranura F1 limpia en las esquinas",
+   "ok": true,
+   "resto_mm2": 0.0
+  },
+  {
+   "check": "ranura F2 limpia en las esquinas",
+   "ok": true,
+   "resto_mm2": 0.0
+  },
+  {
+   "check": "canal neon: dentro de la pieza y lejos de ranuras/aberturas",
+   "ok": true,
+   "tramos": 2,
+   "largo_total_mm": 7479,
+   "madera_a_ranura_o_abertura_min": 11.8
+  },
+  {
+   "check": "fondo rebajado: lejos de ranuras, canal y aberturas",
+   "ok": true,
+   "area_m2": 0.564,
+   "a_ranura": 12.0
+  },
+  {
+   "check": "panel F: rincones de pestana limpios",
+   "ok": true,
+   "resto_mm2": 0.3
+  },
+  {
+   "check": "panel R: rincones de pestana limpios",
+   "ok": true,
+   "resto_mm2": 0.3
+  },
+  {
+   "check": "panel A: rincones de pestana limpios",
+   "ok": true,
+   "resto_mm2": 0.3
+  },
+  {
+   "check": "panel C: rincones de pestana limpios",
+   "ok": true,
+   "resto_mm2": 0.3
+  }
+ ],
+ "nesting": [
+  {
+   "plancha": 1,
+   "piezas": [
+    "L01",
+    "F",
+    "E1",
+    "E2",
+    "E3"
+   ],
+   "dentro_con_margen": true,
+   "separacion_min": 31.5,
+   "ocupa": [
+    15.0,
+    10.0,
+    2304.4,
+    1210.0
+   ]
+  },
+  {
+   "plancha": 2,
+   "piezas": [
+    "L02",
+    "C",
+    "T1"
+   ],
+   "dentro_con_margen": true,
+   "separacion_min": 31.5,
+   "ocupa": [
+    15.0,
+    10.0,
+    2415.9,
+    1200.4
+   ]
+  },
+  {
+   "plancha": 3,
+   "piezas": [
+    "Piso",
+    "T2",
+    "T3",
+    "A",
+    "R"
+   ],
+   "dentro_con_margen": true,
+   "separacion_min": 31.5,
+   "ocupa": [
+    15.0,
+    10.0,
+    2406.5,
+    1078.0
+   ]
+  }
+ ],
+ "nc": [
+  {
+   "archivo": "trineo2_plancha1_t15_plana12.7.nc",
+   "lineas": 264760,
+   "minutos": 191
+  },
+  {
+   "archivo": "trineo2_plancha2_t15_plana12.7.nc",
+   "lineas": 267220,
+   "minutos": 192
+  },
+  {
+   "archivo": "trineo2_plancha3_t15_plana12.7.nc",
+   "lineas": 127673,
+   "minutos": 65
+  },
+  {
+   "archivo": "trineo2_probeta_t15_plana12.7.nc",
+   "lineas": 14400,
+   "minutos": 11
+  }
+ ]
+}
