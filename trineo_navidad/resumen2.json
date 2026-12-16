@@ -233,6 +233,18 @@
    "check": "panel C: rincones de pestana limpios",
    "ok": true,
    "resto_mm2": 0.3
+  },
+  {
+   "check": "panel F: copo y volutas dentro del marco",
+   "ok": true,
+   "a_borde": 28.0,
+   "rebaje_m2": 0.252
+  },
+  {
+   "check": "panel R: copo y volutas dentro del marco",
+   "ok": true,
+   "a_borde": 28.0,
+   "rebaje_m2": 0.32
   }
  ],
  "nesting": [
@@ -292,8 +304,8 @@
  "nc": [
   {
    "archivo": "trineo2_plancha1_t15_plana12.7.nc",
-   "lineas": 279639,
-   "minutos": 215
+   "lineas": 302046,
+   "minutos": 263
   },
   {
    "archivo": "trineo2_plancha2_t15_plana12.7.nc",
@@ -302,8 +314,8 @@
   },
   {
    "archivo": "trineo2_plancha3_t15_plana12.7.nc",
-   "lineas": 128153,
-   "minutos": 66
+   "lineas": 159613,
+   "minutos": 127
   },
   {
    "archivo": "trineo2_probeta_t15_plana12.7.nc",

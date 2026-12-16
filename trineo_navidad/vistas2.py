@@ -22,7 +22,7 @@ def raster(g, res, box_, val, img):
 
 
 # 1) lateral tallado (mapa de alturas sombreado)
-for k in ("L01", "L02"):
+for k in ("L01", "L02", "F", "R"):
     L = G["pieces"][k]; res = 1.0
     b = L["outer"].bounds; box_ = (b[0] - 20, b[1] - 20)
     W, H = int((b[2] - b[0] + 40) / res), int((b[3] - b[1] + 40) / res)
@@ -30,10 +30,10 @@ for k in ("L01", "L02"):
     m = np.zeros((H, W), np.int32); raster(L["outer"], res, box_, 1, m); z[m == 1] = 0
     pk = unary_union(L["pockets"]).buffer(-r, join_style=1).buffer(r, join_style=1)
     m = np.zeros((H, W), np.int32); raster(pk, res, box_, 1, m); z[(m == 1) & ~np.isnan(z)] = -G["pocket_depth"]
-    gr = unary_union([ln.buffer(r) for ln in L["grooves"]])
+    gr = unary_union([ln.buffer(r) for ln in L.get("grooves", [])])
     m = np.zeros((H, W), np.int32); raster(gr, res, box_, 1, m); z[(m == 1) & ~np.isnan(z)] = -G["neon_d"]
     m = np.zeros((H, W), np.int32)
-    for h in L["holes"]: raster(h, res, box_, 1, m)
+    for h in L.get("holes", []): raster(h, res, box_, 1, m)
     z[m == 1] = np.nan
     zz = np.nan_to_num(z, nan=-40.0)
     gy, gx = np.gradient(zz)
@@ -45,7 +45,7 @@ for k in ("L01", "L02"):
     col[mm & (z == 0)] = top; col[mm & (z < 0)] = low; col[mm & (z <= -G["neon_d"] + 0.1)] = neon
     col[mm] *= shade[mm][:, None]
     col = np.clip(col[::-1], 0, 1)
-    fig, ax = plt.subplots(figsize=(19, 12), dpi=90)
+    fig, ax = plt.subplots(figsize=(19, 12) if k.startswith("L") else (16, 5.5), dpi=90)
     ax.imshow(col, extent=[box_[0], box_[0] + W * res, box_[1], box_[1] + H * res])
     ax.set_title(f"{k}: vista de la cara exterior tallada (claro = cara, oscuro = fondo rebajado {G['pocket_depth']:g} mm, naranjo = canal neon)")
     ax.set_xlabel("mm"); ax.set_aspect("equal")

@@ -4,6 +4,8 @@ Hecho a partir de la imagen `lateral_ref2.png` (la que eligió el cliente), para
 
 ![lateral tallado](img2/L01_tallado.png)
 ![paneles](img2/lateral_paneles.png)
+![frontal tallado](img2/F_tallado.png)
+![respaldo tallado](img2/R_tallado.png)
 
 ## Qué cambia respecto del trineo anterior
 - **Más grande:** cada lateral mide **1929 × 1192 mm**, casi todo el alto de la plancha (1220). Si se llevara a 2.4 m de largo, el dibujo quedaría deformado; por eso se mantienen las proporciones de la imagen.
@@ -12,6 +14,7 @@ Hecho a partir de la imagen `lateral_ref2.png` (la que eligió el cliente), para
   - El **marco dorado y las figuras** quedan a la altura de la cara: Santa con su trineo, los renos, regalos, árboles, copos, estrellas, bastones, moño, bola y acebo.
   - La fresa de 12.7 mm solo entra donde cabe. Los detalles más finos que eso quedan en relieve, sin tallar.
   - Alrededor de cada ranura queda una isla sin rebajar, para que la pestaña quede al ras de la cara.
+- **Frontal (F) y respaldo (R) tallados:** copo de nieve al centro y 4 volutas en las esquinas, dentro de un marco de 30 mm; fondo rebajado 4 mm. La cara tallada va hacia afuera.
 - **Patín con aberturas** (5 por lateral), igual que en la imagen.
 - **Canal del neón** de 12.7 × 7 mm, a 15 mm del borde, por el marco dorado.
 - **Estructura interior nueva para este perfil:**
@@ -27,9 +30,9 @@ Hecho a partir de la imagen `lateral_ref2.png` (la que eligió el cliente), para
 | Archivo | Piezas | Tiempo aprox. |
 |---|---|---|
 | `trineo2_probeta_t15_plana12.7.nc` | probeta de holguras | corto |
-| `trineo2_plancha1_t15_plana12.7.nc` | L01, F, E1–E3 | ~215 min |
+| `trineo2_plancha1_t15_plana12.7.nc` | L01, F, E1–E3 | ~265 min |
 | `trineo2_plancha2_t15_plana12.7.nc` | L02, C, T1 | ~215 min |
-| `trineo2_plancha3_t15_plana12.7.nc` | Piso, T2, T3, A, R | ~66 min |
+| `trineo2_plancha3_t15_plana12.7.nc` | Piso, T2, T3, A, R | ~127 min |
 
 En cada plancha:
 - La plancha va a lo largo de Y.
@@ -40,7 +43,7 @@ En cada plancha:
 Orden de corte: canal del neón, fondo tallado, ranuras y aberturas, y al final los contornos con puentes.
 
 ## Verificación
-- `python3 cad2.py`: 35 comprobaciones de geometría, todas OK:
+- `python3 cad2.py`: 37 comprobaciones de geometría, todas OK:
   - ranuras con 30 mm o más de madera hasta el borde o las aberturas;
   - paneles dentro del perfil y sin chocar entre sí;
   - fondo rebajado lejos de ranuras, canal y aberturas.

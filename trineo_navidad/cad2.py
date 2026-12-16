@@ -141,6 +141,56 @@ def lateral(t, c, r):
                 cables=cables, pockets=pockets)
 
 
+# ---------------------------------------------------------------- copo y volutas de respaldo y frontal
+MARCO = 30.0                    # marco sin rebajar alrededor del panel
+
+
+def snowflake(R, w=18.0):
+    """Copo de 6 brazos de radio R con trazo w: brazo + 2 pares de ramas + hexagono central."""
+    parts = [Point(0, 0).buffer(R * 0.16, 6)]
+    for k in range(6):
+        a = math.radians(90 + 60 * k); u = np.array([math.cos(a), math.sin(a)])
+        parts.append(LineString([(0, 0), tuple(R * u)]).buffer(w / 2, cap_style=1))
+        for f, ln in ((0.45, 0.30), (0.72, 0.22)):
+            p0 = f * R * u
+            for sgn in (1, -1):
+                b = math.radians(90 + 60 * k + sgn * 45); v = np.array([math.cos(b), math.sin(b)])
+                parts.append(LineString([tuple(p0), tuple(p0 + ln * R * v)]).buffer(w * 0.85 / 2, cap_style=1))
+    return unary_union(parts)
+
+
+def scroll(size, w=14.0):
+    """Voluta: tallo curvo que termina en espiral (vuelta y cuarto). Ocupa ~size x size/2 desde (0,0)."""
+    pts = []
+    for i in range(60):                        # tallo: arco suave hacia la derecha
+        s_ = i / 59; pts.append((s_ * size * 0.55, size * 0.08 * math.sin(math.pi * s_)))
+    cx, cy = size * 0.55, size * 0.17
+    r0 = size * 0.17
+    for i in range(1, 120):                    # espiral que se cierra hacia dentro
+        th = -math.pi / 2 + i / 119 * 2.25 * math.pi
+        rr = r0 * (1 - 0.55 * i / 119)
+        pts.append((cx + rr * math.cos(th), cy + rr * math.sin(th)))
+    return LineString(pts).buffer(w / 2, cap_style=1, join_style=1)
+
+
+def panel_decor(L, H, t):
+    """Fondo rebajado de respaldo/frontal: rectangulo dentro del marco, menos el copo central y 4 volutas."""
+    x0, x1, y0, y1 = t + MARCO, L - t - MARCO, MARCO, H - MARCO
+    field = box(x0, y0, x1, y1)
+    cx, cy = L / 2, H / 2
+    figs = [affinity.translate(snowflake((y1 - y0) / 2 - 18), cx, cy)]
+    sz = min(260.0, (y1 - y0) * 0.95)
+    sc = scroll(sz)
+    for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+        g = affinity.scale(sc, sx, sy, origin=(0, 0))
+        ax_ = x0 + 22 if sx > 0 else x1 - 22
+        ay_ = y0 + 22 if sy > 0 else y1 - 22
+        figs.append(affinity.translate(g, ax_, ay_))
+    # cada voluta une su tallo al marco (queda como una sola pieza con el marco)
+    bg = field.difference(unary_union(figs)).buffer(0)
+    return [q for q in getattr(bg, "geoms", [bg]) if q.area > 50]
+
+
 def all_pieces(t, c, r):
     P = {}
     lat = lateral(t, c, r)
@@ -157,6 +207,7 @@ def all_pieces(t, c, r):
     W = W_PANEL
     P["F"] = cad.panel("F", W, H_F, TABS["F"], t, r)
     P["R"] = cad.panel("R", W, R_LEN, TABS["R"], t, r)
+    for k in ("F", "R"): P[k]["pockets"] = panel_decor(W, P[k]["H"], t)
     P["A"] = cad.panel("A", W, A_LEN, TABS["A"], t, r)
     P["C"] = cad.panel("C", W, H_C, TABS["C"], t, r)
     P["Piso"] = cad.rect_piece("Piso", W - 2 * t, XF - XC + t)
@@ -207,6 +258,10 @@ def checks(P, t, c, r):
         g = P[k]["outer"]; closed = g.buffer(R, join_style=1).buffer(-R, join_style=1)
         left = closed.difference(g).area
         out.append(dict(check=f"panel {k}: rincones de pestana limpios", ok=left < 2.0, resto_mm2=round(left, 2)))
+    for k in ("F", "R"):
+        pk = unary_union(P[k]["pockets"]); o = P[k]["outer"]
+        out.append(dict(check=f"panel {k}: copo y volutas dentro del marco", ok=o.contains(pk) and o.exterior.distance(pk) >= 25,
+                        a_borde=round(o.exterior.distance(pk), 1), rebaje_m2=round(pk.area / 1e6, 3)))
     return out, secs
 
 
