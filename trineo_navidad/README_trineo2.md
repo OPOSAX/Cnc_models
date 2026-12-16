@@ -27,9 +27,9 @@ Hecho a partir de la imagen `lateral_ref2.png` (la que eligió el cliente), para
 | Archivo | Piezas | Tiempo aprox. |
 |---|---|---|
 | `trineo2_probeta_t15_plana12.7.nc` | probeta de holguras | corto |
-| `trineo2_plancha1_t15_plana12.7.nc` | L01, F, E1–E3 | ~191 min |
-| `trineo2_plancha2_t15_plana12.7.nc` | L02, C, T1 | ~192 min |
-| `trineo2_plancha3_t15_plana12.7.nc` | Piso, T2, T3, A, R | ~65 min |
+| `trineo2_plancha1_t15_plana12.7.nc` | L01, F, E1–E3 | ~215 min |
+| `trineo2_plancha2_t15_plana12.7.nc` | L02, C, T1 | ~215 min |
+| `trineo2_plancha3_t15_plana12.7.nc` | Piso, T2, T3, A, R | ~66 min |
 
 En cada plancha:
 - La plancha va a lo largo de Y.

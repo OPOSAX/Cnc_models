@@ -37,7 +37,8 @@ XC = 800.0                      # eje del cierre (vertical, bajo el borde delant
 XF = 1580.0                     # eje del frontal
 SEAT_C = 527.5                  # eje del asiento (cara de abajo 520, arriba 535)
 XA0, A_LEN = 327.5, 480.0       # asiento: de 327.5 a 807.5 (= XC + t/2: apoya sobre el cierre)
-R_ANG, R_BC, R_LEN = 100.0, (335.0, 537.0), 400.0   # respaldo: angulo, centro de su canto de abajo, largo
+R_ANG, R_BC, R_LEN = 100.0, (335.0, 536.3), 400.0   # respaldo: angulo, centro de su canto de abajo (su esquina
+#                                                     baja apoya justo en la cara de arriba del asiento, z 535), largo
 H_C = 290.0                     # cierre: de FLOOR a la cara de abajo del asiento
 H_F = 330.0                     # frontal: de FLOOR a 560
 TABS = dict(F=[80.0, 250.0], R=[100.0, 300.0], A=[130.0, 370.0], C=[70.0, 220.0])
@@ -63,7 +64,7 @@ def sections(t):
         "asiento": box(XA0, SEAT_C - t / 2, XA0 + A_LEN, SEAT_C + t / 2),
         "cierre": box(XC - t / 2, FLOOR, XC + t / 2, FLOOR + H_C),
         "frontal": box(XF - t / 2, FLOOR, XF + t / 2, FLOOR + H_F),
-        "piso": box(XC + t / 2, FLOOR - t, XF - t / 2, FLOOR),
+        "piso": box(XC - t / 2, FLOOR - t, XF + t / 2, FLOOR),     # cierre y frontal se apoyan sobre el piso
     }
 
 
@@ -158,7 +159,7 @@ def all_pieces(t, c, r):
     P["R"] = cad.panel("R", W, R_LEN, TABS["R"], t, r)
     P["A"] = cad.panel("A", W, A_LEN, TABS["A"], t, r)
     P["C"] = cad.panel("C", W, H_C, TABS["C"], t, r)
-    P["Piso"] = cad.rect_piece("Piso", W - 2 * t, XF - XC - t)
+    P["Piso"] = cad.rect_piece("Piso", W - 2 * t, XF - XC + t)
     for i in (1, 2, 3): P[f"T{i}"] = cad.rect_piece(f"T{i}", W - 2 * t, H_T)
     for i in (1, 2, 3): P[f"E{i}"] = cad.escuadra(f"E{i}", E_S)
     return P
@@ -260,6 +261,9 @@ def nest(P):
 
 
 # ---------------------------------------------------------------- CAM del fondo rebajado
+STATS = dict(zonas=0, chicas=0)
+
+
 def relief_pocket(nc, area, depth, P):
     """Rebaja 'area' a -depth: por cada zona, por niveles, anillos de dentro hacia fuera. Entre anillos de la
     misma zona se pasa por dentro (a fondo) si el tramo de union queda dentro de lo que la fresa vacia; si no,
@@ -271,13 +275,27 @@ def relief_pocket(nc, area, depth, P):
     comps = [g for g in getattr(core, "geoms", [core]) if not g.is_empty and g.area > 0.01]
     # orden: barrido en serpentina por franjas de 300 mm (menos viajes)
     comps.sort(key=lambda g: (round(g.centroid.y / 300), g.centroid.x * (1 if round(g.centroid.y / 300) % 2 == 0 else -1)))
-    HOP = 2.0
+    HOP = 5.0                    # dentro de una misma zona; entre zonas se sube a travel_z (15)
     for pg in comps:
         rings = []; cur = pg
         while not cur.is_empty:
             rings.append(cur); cur = cur.buffer(-P["over"], join_style=1)
-        seq = [pts for g in reversed(rings) for pts in N._rings(g, True)]
+        seq = [pts for g in reversed(rings) for pts in N._rings(g, True) if LineString(pts).length > 1.0]
+        # se entra en rampa por el primer anillo (de dentro hacia fuera) de al menos 6r de largo: en anillos
+        # minusculos la "rampa" seria una perforacion. Desde ahi se va primero hacia dentro (los anillos chicos
+        # se recorren ya a fondo, unidos por dentro) y luego hacia fuera.
+        if not seq: continue
+        k = next((i for i, q in enumerate(seq) if LineString(q).length >= 6 * r), None)
+        if k is None:
+            # zona chica (contorno del centro de la fresa < 6r): se entra por su anillo mas largo, en helice
+            k = max(range(len(seq)), key=lambda i: LineString(seq[i]).length)
+            STATS["chicas"] += 1
+        # en zonas chicas la bajada es casi vertical: se hace a la mitad del avance de bajada
+        nc.P = dict(P, plunge=P["plunge"] // 2) if LineString(seq[k]).length < 6 * r else P
+        STATS["zonas"] += 1
+        seq = [seq[k]] + seq[:k][::-1] + seq[k + 1:]
         zone = pg.buffer(1e-3)
+        nc.travel(seq[0][0][0], seq[0][0][1], P["travel_z"])
         prev = 0.0
         for zl in lv:
             first = True
@@ -297,13 +315,15 @@ def relief_pocket(nc, area, depth, P):
                         a_, b_ = pts[i % n], pts[i % n + 1]
                         z = max(zl, z - math.dist(a_, b_) * P["ramp"]); nc.feed(b_[0], b_[1], z); i += 1
                         if i > 200 * n: break
-                    if n == 0: nc.plunge(zl)
+                    if n == 0 or nc.z > zl + 1e-6: nc.plunge(zl)
                     k = i % n if n else 0
                     loop = pts[k:-1] + pts[:k] + [pts[k]] if n else pts
                     for q in loop[1:]: nc.feed(q[0], q[1])
                 first = False
             prev = zl
         if nc.z < HOP: nc._mv("G0", z=HOP)
+        nc.P = P
+    nc.P = P
     nc.travel(nc.x, nc.y, P["travel_z"])
 
 
@@ -349,7 +369,7 @@ def main():
     t, c, d = a.t, a.holgura, a.fresa; r = d / 2
     P = N.cut_params(d); P["travel_z"] = 15.0
     if d >= 12: P.update(feed=2000, finish_feed=1800, plunge=600)
-    P["over"] = round(0.55 * d, 2)
+    P["over"] = round(0.45 * d, 2)      # paso lateral < radio: no quedan palitos en el centro de cada zona
     pieces = all_pieces(t, c, r)
     chk, secs = checks(pieces, t, c, r)
     sheets, nrep = nest(pieces)
@@ -363,7 +383,7 @@ def main():
         name = f"{PREFIX}_plancha{i + 1}_{tag}.nc"
         open(os.path.join(HERE, "nc2", name), "w", newline="").write(nc.end())
         summ["nc"].append(dict(archivo=name, lineas=len(nc.lines), minutos=round(nc.minutes())))
-        print(f"{name}: {len(nc.lines)} lineas, ~{nc.minutes():.0f} min, piezas {[q['name'] for q in sh]}")
+        print(f"{name}: {len(nc.lines)} lineas, ~{nc.minutes():.0f} min, piezas {[q['name'] for q in sh]}, zonas rebajadas {STATS}")
     pr = cad.probeta(t, r, P)
     nc = build_nc(pr, P, t, "probeta")
     name = f"{PREFIX}_probeta_{tag}.nc"

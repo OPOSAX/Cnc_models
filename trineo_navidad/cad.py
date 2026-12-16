@@ -398,9 +398,18 @@ def groove(nc, ln, P):
         seq = pts if fwd else pts[::-1]
         if nc.z > prev + 0.5: nc.plunge(prev + 0.5)
         z0 = min(nc.z, prev + 0.5); acc = 0.0
+        ramp_pts = [seq[0]]; ramped = False
         for a, b in zip(seq[:-1], seq[1:]):
             acc += math.dist(a, b)
             nc.feed(b[0], b[1], max(zl, z0 - acc * P["ramp"]))
+            if not ramped:
+                ramp_pts.append(b)
+                if nc.z <= zl + 1e-6:
+                    # repaso del tramo de rampa a fondo (ida y vuelta): asi ese extremo queda a zl y la pasada
+                    # siguiente (en sentido contrario) solo saca 'step' de madera al llegar aqui
+                    for q in ramp_pts[-2::-1]: nc.feed(q[0], q[1], zl)
+                    for q in ramp_pts[1:]: nc.feed(q[0], q[1], zl)
+                    ramped = True
         # si el tramo es muy corto para la rampa, terminar de bajar en el extremo
         if nc.z > zl + 1e-6: nc.feed(nc.x, nc.y, zl)
         # repaso a fondo del tramo de rampa: volver por el mismo camino

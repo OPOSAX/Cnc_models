@@ -82,7 +82,7 @@ def check(path, parts, sheet_box):
         done = unary_union([q.buffer(r - 0.01, 8) for q in pk_bottom])
         frac = done.intersection(reach).area / reach.area if reach.area else 1.0
         pk_rep = f", fondo rebajado a -{PK_D:g}: {frac * 100:.1f} % de lo alcanzable ({reach.area / 1e6:.3f} m2)"
-        if frac < 0.97: iss.append(f"fondo rebajado incompleto: {frac * 100:.1f} %")
+        if frac < 0.99: iss.append(f"fondo rebajado incompleto: {frac * 100:.1f} %")
     if grooves:
         gd = [LineString([A[:2], B[:2]]) for g_, A, B in mv if g_ == "1" and abs(A[2] + NEON_D) < 1e-6 and abs(B[2] + NEON_D) < 1e-6 and A[:2] != B[:2]]
         gcov = unary_union([q.buffer(0.5) for q in gd])

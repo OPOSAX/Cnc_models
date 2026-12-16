@@ -10,7 +10,7 @@
   "feed": 2000,
   "plunge": 600,
   "step": 2.0,
-  "over": 6.99,
+  "over": 5.71,
   "finish_feed": 1800,
   "safe_z": 25.0,
   "travel_z": 15.0,
@@ -22,14 +22,14 @@
    "check": "ranura R1",
    "dentro": true,
    "lig_borde": 108.2,
-   "lig_calado": 475.5,
+   "lig_calado": 474.9,
    "ok": true
   },
   {
    "check": "ranura R2",
    "dentro": true,
-   "lig_borde": 72.2,
-   "lig_calado": 673.8,
+   "lig_borde": 72.1,
+   "lig_calado": 673.1,
    "ok": true
   },
   {
@@ -77,12 +77,12 @@
   {
    "check": "seccion respaldo dentro del perfil",
    "ok": true,
-   "a_borde": 71.8,
+   "a_borde": 71.7,
    "bounds": [
     258.2,
-    535.7,
+    535.0,
     342.4,
-    932.2
+    931.5
    ]
   },
   {
@@ -121,11 +121,11 @@
   {
    "check": "seccion piso dentro del perfil",
    "ok": true,
-   "a_borde": 45.0,
+   "a_borde": 40.3,
    "bounds": [
-    807.5,
+    792.5,
     215.0,
-    1572.5,
+    1587.5,
     230.0
    ]
   },
@@ -285,25 +285,25 @@
     15.0,
     10.0,
     2406.5,
-    1078.0
+    1108.0
    ]
   }
  ],
  "nc": [
   {
    "archivo": "trineo2_plancha1_t15_plana12.7.nc",
-   "lineas": 264760,
-   "minutos": 191
+   "lineas": 279639,
+   "minutos": 215
   },
   {
    "archivo": "trineo2_plancha2_t15_plana12.7.nc",
-   "lineas": 267220,
-   "minutos": 192
+   "lineas": 282591,
+   "minutos": 215
   },
   {
    "archivo": "trineo2_plancha3_t15_plana12.7.nc",
-   "lineas": 127673,
-   "minutos": 65
+   "lineas": 128153,
+   "minutos": 66
   },
   {
    "archivo": "trineo2_probeta_t15_plana12.7.nc",
