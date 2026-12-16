@@ -13,6 +13,20 @@ Se hizo a partir del PDF *Trineo_navideno_CNC_Revision_02.pdf*, en **terciado de
 
 La estructura portante (bastidor y anclajes al carro) **no** está incluida y requiere su propio cálculo, como dice el PDF.
 
+## Versión para la FRESA RECTA DE 1/2" (12.7 mm) (v8) — usar esta
+Archivos `nc/trineo_plancha{1,2,3}_t15_plana12.7.nc` y `nc/trineo_probeta_t15_plana12.7.nc`.
+- **Por qué:** se quebró la fresa de bola de 8 mm en un nudo. Esta es la única fresa que queda: recta, 2 filos, vástago de 1/2", con su pinza de 1/2".
+- **Rigidez:** con unos 8 cm fuera es unas 13 veces más rígida que la de 8 mm con 10.3 cm fuera.
+- **Separación entre piezas:** **31.5 mm** (antes 22), porque la fresa es más gruesa.
+- **Canal del neón:** sale de **12.7 mm de ancho** × 7 mm de fondo, en una sola pasada. El neón de 6 × 12 queda con juego, así que se pega con silicona.
+- **Esquinas interiores y dogbones:** radio **6.35 mm**.
+- **Pasadas y avance:** pasadas de **2 mm**, avance **F2000**, acabado F1800, bajadas F600, S18000. La profundidad es **-15.3 mm** (0.3 mm en la mesa de sacrificio).
+- **Tiempos estimados:** unos 106, 106 y 65 min.
+- **Verificación:** 27 comprobaciones de CAD OK, y `verificar.py` da TODO OK (la fresa no entra en las piezas y todos los puentes sujetan).
+- **Bordes de la plancha:** el centro de la fresa nunca sale de la plancha. En las piezas de 1200 mm el filo puede asomar unos milímetros por el canto, pero ahí corta aire.
+- **Ajustes de la máquina:** Ignore Prog. F y S en **No**, y las perillas de avance y spindle en **100**. Al pasar por un nudo, baja la perilla de avance.
+- **Colocar la fresa:** la parte que corta sale por el lado del collet que tiene la ranura (el que entra en la tuerca). Los canales no deben quedar dentro del collet, y debe sobresalir de la tuerca por lo menos 2.5 cm.
+
 ## Versión SUAVE para la fresa de bola muy salida (v7)
 Archivos `nc/trineo_plancha{1,2,3}_t15_bola_suave8.nc`.
 - **Para qué es:** la fresa de bola queda con unos **10 cm fuera de la tuerca** y no se puede meter más. Tan larga se dobla mucho.

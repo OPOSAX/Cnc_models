@@ -1,68 +1,68 @@
 {
  "t": 15.0,
  "holgura": 0.2,
- "fresa": 8.0,
+ "fresa": 12.7,
  "parametros": {
   "rpm": 18000,
   "flutes": 2,
   "fz": 0.06,
-  "feed": 1500,
-  "plunge": 450,
-  "step": 1.5,
-  "over": 3.6,
-  "finish_feed": 1300,
+  "feed": 2000,
+  "plunge": 600,
+  "step": 2.0,
+  "over": 5.71,
+  "finish_feed": 1800,
   "safe_z": 25.0,
   "travel_z": 15.0,
   "ramp": 0.1,
-  "d": 8.0
+  "d": 12.7
  },
  "comprobaciones": [
   {
    "check": "ranura R1",
    "dentro": true,
-   "lig_borde": 54.8,
-   "lig_calado": 454.4,
-   "a_otra_ranura": 117.2,
+   "lig_borde": 54.3,
+   "lig_calado": 454.0,
+   "a_otra_ranura": 115.8,
    "ok": true
   },
   {
    "check": "ranura R2",
    "dentro": true,
-   "lig_borde": 53.7,
-   "lig_calado": 632.0,
-   "a_otra_ranura": 117.2,
+   "lig_borde": 53.2,
+   "lig_calado": 631.5,
+   "a_otra_ranura": 115.8,
    "ok": true
   },
   {
    "check": "ranura A1",
    "dentro": true,
-   "lig_borde": 150.3,
-   "lig_calado": 310.4,
-   "a_otra_ranura": 125.5,
+   "lig_borde": 150.2,
+   "lig_calado": 310.2,
+   "a_otra_ranura": 125.4,
    "ok": true
   },
   {
    "check": "ranura A2",
    "dentro": true,
    "lig_borde": 121.1,
-   "lig_calado": 247.6,
-   "a_otra_ranura": 61.8,
+   "lig_calado": 247.0,
+   "a_otra_ranura": 61.6,
    "ok": true
   },
   {
    "check": "ranura C1",
    "dentro": true,
-   "lig_borde": 221.5,
-   "lig_calado": 42.6,
-   "a_otra_ranura": 52.2,
+   "lig_borde": 221.4,
+   "lig_calado": 42.0,
+   "a_otra_ranura": 50.8,
    "ok": true
   },
   {
    "check": "ranura C2",
    "dentro": true,
-   "lig_borde": 121.0,
-   "lig_calado": 157.6,
-   "a_otra_ranura": 52.2,
+   "lig_borde": 120.9,
+   "lig_calado": 157.0,
+   "a_otra_ranura": 50.8,
    "ok": true
   },
   {
@@ -70,15 +70,15 @@
    "dentro": true,
    "lig_borde": 35.3,
    "lig_calado": 101.6,
-   "a_otra_ranura": 157.2,
+   "a_otra_ranura": 155.8,
    "ok": true
   },
   {
    "check": "ranura F2",
    "dentro": true,
-   "lig_borde": 62.4,
-   "lig_calado": 303.9,
-   "a_otra_ranura": 157.2,
+   "lig_borde": 61.9,
+   "lig_calado": 303.6,
+   "a_otra_ranura": 155.8,
    "ok": true
   },
   {
@@ -187,27 +187,27 @@
    "tramos": 1,
    "largo_total_mm": 6220,
    "eje_a_borde_min": 11.8,
-   "madera_a_ranura_o_calado_min": 16.4
+   "madera_a_ranura_o_calado_min": 14.1
   },
   {
    "check": "panel F: rincones de pestana limpios",
    "ok": true,
-   "resto_mm2": 0.12
+   "resto_mm2": 0.3
   },
   {
    "check": "panel R: rincones de pestana limpios",
    "ok": true,
-   "resto_mm2": 0.12
+   "resto_mm2": 0.3
   },
   {
    "check": "panel A: rincones de pestana limpios",
    "ok": true,
-   "resto_mm2": 0.12
+   "resto_mm2": 0.3
   },
   {
    "check": "panel C: rincones de pestana limpios",
    "ok": true,
-   "resto_mm2": 0.12
+   "resto_mm2": 0.3
   }
  ],
  "nesting": [
@@ -221,11 +221,11 @@
     "E3"
    ],
    "dentro_con_margen": true,
-   "separacion_min": 22.0,
+   "separacion_min": 31.5,
    "ocupa": [
     15.0,
     10.0,
-    2403.9,
+    2413.4,
     1210.0
    ]
   },
@@ -237,11 +237,11 @@
     "T1"
    ],
    "dentro_con_margen": true,
-   "separacion_min": 22.0,
+   "separacion_min": 31.5,
    "ocupa": [
     15.0,
     10.0,
-    2400.9,
+    2419.9,
     1210.0
    ]
   },
@@ -266,24 +266,24 @@
  ],
  "nc": [
   {
-   "archivo": "trineo_plancha1_t15_bola_suave8.nc",
-   "lineas": 261368,
-   "minutos": 226
+   "archivo": "trineo_plancha1_t15_plana12.7.nc",
+   "lineas": 160249,
+   "minutos": 106
   },
   {
-   "archivo": "trineo_plancha2_t15_bola_suave8.nc",
-   "lineas": 265240,
-   "minutos": 223
+   "archivo": "trineo_plancha2_t15_plana12.7.nc",
+   "lineas": 162067,
+   "minutos": 106
   },
   {
-   "archivo": "trineo_plancha3_t15_bola_suave8.nc",
-   "lineas": 203423,
-   "minutos": 139
+   "archivo": "trineo_plancha3_t15_plana12.7.nc",
+   "lineas": 126233,
+   "minutos": 65
   },
   {
-   "archivo": "trineo_probeta_t15_bola_suave8.nc",
-   "lineas": 22960,
-   "minutos": 28
+   "archivo": "trineo_probeta_t15_plana12.7.nc",
+   "lineas": 14400,
+   "minutos": 11
   }
  ]
 }

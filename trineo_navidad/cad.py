@@ -488,8 +488,12 @@ def main():
     ap.add_argument("--punta", choices=["plana", "bola"], default="plana")
     ap.add_argument("--suave", action="store_true", help="fresa muy salida de la pinza (~10 cm): pasadas de 1.5 mm y F1500")
     a = ap.parse_args()
-    global THROUGH, TIP
+    global THROUGH, TIP, GAP, NEON_W
     TIP = a.punta
+    # separacion entre piezas: dos cortes de fresa (cada uno quita de EXTRA a d+EXTRA fuera de la pieza) + ~6 mm
+    # de madera entre ellos para que los puentes se agarren a algo (con 8 mm sale 22; con 12.7 sale 31.5)
+    GAP = round(2 * (a.fresa + EXTRA) + 6.0, 1)
+    NEON_W = a.fresa                         # el canal sale del ancho de la fresa (una pasada)
     if TIP == "bola":
         # con punta redonda la pared solo es recta a partir de un radio por encima de la punta: para que el
         # canto de abajo de las piezas salga recto, la punta baja un radio mas (entra r + 0.3 en el sacrificio)
@@ -499,6 +503,9 @@ def main():
     # traslados entre ranuras/piezas a 15 mm sobre la cara (no 5): una plancha de 2440 puede estar algo
     # combada o levantarse al cortar, y un G0 a 5 mm la puede rayar o arrastrar
     P["travel_z"] = 15.0
+    if a.fresa >= 12:
+        # fresa recta de 1/2": avance un poco mas bajo (madera con nudos); pasadas de 2 mm
+        P.update(feed=2000, finish_feed=1800, plunge=600)
     if a.suave:
         # fresa larga (~10 cm fuera de la tuerca, unas 13 veces su diametro): se dobla mucho mas, asi que
         # menos profundidad por pasada y menos avance (carga por diente 1500 / (18000 x 2) = 0.042 mm)

@@ -56,7 +56,9 @@ def check(path, parts, sheet_box):
             continue
         if min(A[2], B[2]) >= 0: continue
         seg = LineString([A[:2], B[:2]]) if (A[0], A[1]) != (B[0], B[1]) else Point(A[:2])
-        if not sheet_box.buffer(-r + 1e-6).covers(seg): iss.append(f"fuera de la plancha {A}->{B}")
+        # el centro de la fresa no sale de la plancha (con fresas gruesas el filo puede asomar unos mm por el canto
+        # en las piezas de 1200 de una plancha de 1220: corta aire sobre la mesa de sacrificio)
+        if not sheet_box.covers(seg): iss.append(f"fuera de la plancha {A}->{B}")
         z = min(A[2], B[2])
         in_groove = gro is not None and z >= -cad.NEON_D - 1e-6
         if in_groove: ngro += 1
