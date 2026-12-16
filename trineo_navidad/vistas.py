@@ -44,7 +44,7 @@ for i, (ax, sh) in enumerate(zip(axs, G["sheets"])):
         for ln in pc.get("grooves", []):
             ax.plot(*ln.xy, color="#f39c12", lw=2.2, solid_capstyle="round")
         c = pc["outer"].centroid; ax.text(c.x, c.y, pc["name"], ha="center", va="center", fontsize=13, weight="bold")
-    cut, zc, rap = moves(os.path.join(HERE, "nc", f"trineo_plancha{i + 1}_t{t:g}_plana{d:g}.nc"))
+    cut, zc, rap = moves(os.path.join(HERE, "nc", f"trineo_plancha{i + 1}_t{t:g}_{G.get('tip', 'plana')}{d:g}.nc"))
     lc = LineCollection(cut, array=zc, cmap="viridis", lw=.25); ax.add_collection(lc)
     ax.add_collection(LineCollection(rap, colors="0.55", lw=.2))
     ax.plot(0, 0, "r+", ms=16, mew=2); ax.annotate("X0 Y0", (0, 0), (10, -45), color="r")

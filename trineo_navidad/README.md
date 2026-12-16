@@ -13,6 +13,15 @@ Se hizo a partir del PDF *Trineo_navideno_CNC_Revision_02.pdf*, en **terciado de
 
 La estructura portante (bastidor y anclajes al carro) **no** está incluida y requiere su propio cálculo, como dice el PDF.
 
+## Versión para fresa de punta de BOLA de 8 mm (v6)
+Archivos `nc/trineo_plancha{1,2,3}_t15_bola8.nc` y `trineo_probeta_t15_bola8.nc`.
+- **Por qué cambia:** con la punta redonda, la pared solo sale recta a partir de un radio (4 mm) por encima de la punta. Por eso el corte baja hasta **-19.3 mm**: 15 mm del terciado + 4 mm del radio + 0.3 mm.
+- **Mesa de sacrificio:** la fresa entra **4.3 mm** en ella, así que tiene que tener **al menos 8–10 mm** de espesor.
+- **Igual que la v5:** las piezas, el canal del neón, los puentes y el orden de corte.
+- **Tiempo:** ~123 / 122 / 74 min por plancha.
+- **Montaje de la fresa:** su parte con filos mide unos 22 mm. Déjala asomar **unos 30 mm** de la pinza: tiene que bajar 19.3 mm. **No los 10 cm** con que estaba montada.
+- Para generarla: `python3 cad.py --punta bola`, y después `python3 verificar.py`.
+
 ## Canal para neón LED (v5)
 - **Qué se hace:** un canal de **8 mm de ancho × 7 mm de profundidad** en la **cara exterior** de cada lateral, para **neón flex LED de 6 × 12 mm y curvatura horizontal** (*top bend*).
   - Va a 15 mm del borde, con curvas de radio ≥ 30 mm, y deja ≥ 6 mm de madera hasta ranuras y calados.

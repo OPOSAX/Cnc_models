@@ -14,7 +14,7 @@ from shapely.prepared import prep
 import cad
 
 G = pickle.load(open(os.path.join(cad.HERE, "nc", "_geom.pkl"), "rb"))
-t, d = G["t"], G["d"]; r = d / 2; TOL = 0.02; ZEND = -(t + 0.3)
+t, d = G["t"], G["d"]; r = d / 2; TOL = 0.02; ZEND = -(t + G.get("through", 0.3)); TIP = G.get("tip", "plana")
 
 
 def parse(path):
@@ -156,6 +156,6 @@ if __name__ == "__main__":
     ok = True
     sheet = box(0, 0, *cad.SHEET_NC)
     for i, sh in enumerate(G["sheets"]):
-        ok &= check(os.path.join(cad.HERE, "nc", f"trineo_plancha{i + 1}_t{t:g}_plana{d:g}.nc"), sh, sheet)
-    ok &= check(os.path.join(cad.HERE, "nc", f"trineo_probeta_t{t:g}_plana{d:g}.nc"), G["probeta"], box(0, 0, 520, 200))
+        ok &= check(os.path.join(cad.HERE, "nc", f"trineo_plancha{i + 1}_t{t:g}_{TIP}{d:g}.nc"), sh, sheet)
+    ok &= check(os.path.join(cad.HERE, "nc", f"trineo_probeta_t{t:g}_{TIP}{d:g}.nc"), G["probeta"], box(0, 0, 520, 200))
     print("TODO OK" if ok else "HAY PROBLEMAS")

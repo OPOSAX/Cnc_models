@@ -266,24 +266,24 @@
  ],
  "nc": [
   {
-   "archivo": "trineo_plancha1_t15_plana8.nc",
-   "lineas": 162692,
-   "minutos": 101
+   "archivo": "trineo_plancha1_t15_bola8.nc",
+   "lineas": 202880,
+   "minutos": 123
   },
   {
-   "archivo": "trineo_plancha2_t15_plana8.nc",
-   "lineas": 165180,
-   "minutos": 100
+   "archivo": "trineo_plancha2_t15_bola8.nc",
+   "lineas": 205998,
+   "minutos": 122
   },
   {
-   "archivo": "trineo_plancha3_t15_plana8.nc",
-   "lineas": 125553,
-   "minutos": 59
+   "archivo": "trineo_plancha3_t15_bola8.nc",
+   "lineas": 156941,
+   "minutos": 74
   },
   {
-   "archivo": "trineo_probeta_t15_plana8.nc",
-   "lineas": 14391,
-   "minutos": 12
+   "archivo": "trineo_probeta_t15_bola8.nc",
+   "lineas": 17997,
+   "minutos": 15
   }
  ]
 }

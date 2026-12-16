@@ -46,6 +46,8 @@ MARGIN, GAP = 10.0, 22.0
 MARGIN_X = 15.0
 TAB_W, TAB_H = 10.0, 3.0           # puentes de sujecion (ancho, alto)
 EXTRA = 0.05
+THROUGH = 0.3         # cuanto baja la punta por debajo del tablero (con fresa de bola: + su radio)
+TIP = "plana"         # "plana" o "bola" (solo cambia THROUGH y el nombre de los archivos)
 LIG_MIN = 30.0                      # ligamento minimo ranura - borde/calado (PDF pag. 6)
 
 # Canal para neon flex LED (6 x 12 mm, curvatura horizontal) en la cara EXTERIOR de los laterales
@@ -339,7 +341,7 @@ def contour_tabs(nc, pts, tab_s, P, thick):
     in_tab = lambda sp: any(a <= sp <= b or a <= sp + L <= b for a, b in tabs)
     prev = 0.0
     nc.travel(pts[0][0], pts[0][1], P["travel_z"])
-    zend = -(thick + 0.3)
+    zend = -(thick + THROUGH)
     lv = []; z = 0.0
     while z > zend + 1e-6: z = max(zend, z - P["step"]); lv.append(z)
     for zl in lv:
@@ -412,7 +414,7 @@ def groove(nc, ln, P):
 
 def build_nc(sheet_parts, P, thick, title):
     r = P["d"] / 2
-    TR.THICK, TR.THROUGH = thick, 0.3
+    TR.THICK, TR.THROUGH = thick, THROUGH
     Lg.TRAVEL_Z = P["travel_z"]; Lg.RAMP = P["ramp"]
     nc = N.NK300(P, title); nc.cur_feed = P["feed"]
     # 0) canal del neon (con la plancha entera, antes de cualquier corte pasante)
@@ -483,7 +485,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--t", type=float, default=15.0); ap.add_argument("--holgura", type=float, default=0.2)
     ap.add_argument("--fresa", type=float, default=8.0)
+    ap.add_argument("--punta", choices=["plana", "bola"], default="plana")
     a = ap.parse_args()
+    global THROUGH, TIP
+    TIP = a.punta
+    if TIP == "bola":
+        # con punta redonda la pared solo es recta a partir de un radio por encima de la punta: para que el
+        # canto de abajo de las piezas salga recto, la punta baja un radio mas (entra r + 0.3 en el sacrificio)
+        THROUGH = 0.3 + a.fresa / 2
     t, c, d = a.t, a.holgura, a.fresa; r = d / 2
     P = N.cut_params(d)
     # traslados entre ranuras/piezas a 15 mm sobre la cara (no 5): una plancha de 2440 puede estar algo
@@ -499,18 +508,18 @@ def main():
     for i, sh in enumerate(sheets):
         title = f"trineo plancha {i + 1}"
         nc = build_nc(sh, P, t, title)
-        name = f"trineo_plancha{i + 1}_t{t:g}_plana{d:g}.nc"
+        name = f"trineo_plancha{i + 1}_t{t:g}_{TIP}{d:g}.nc"
         txt = nc.end(); open(os.path.join(HERE, "nc", name), "w", newline="").write(txt)
         summ["nc"].append(dict(archivo=name, lineas=len(nc.lines), minutos=round(nc.minutes())))
         print(f"{name}: {len(nc.lines)} lineas, ~{nc.minutes():.0f} min, piezas {[q['name'] for q in sh]}")
     pr = probeta(t, r, P)
     nc = build_nc(pr, P, t, "probeta")
-    name = f"trineo_probeta_t{t:g}_plana{d:g}.nc"
+    name = f"trineo_probeta_t{t:g}_{TIP}{d:g}.nc"
     open(os.path.join(HERE, "nc", name), "w", newline="").write(nc.end())
     summ["nc"].append(dict(archivo=name, lineas=len(nc.lines), minutos=round(nc.minutes())))
     write_dxf(os.path.join(HERE, "dxf", "probeta.dxf"), unary_union([q["outer"] for q in pr]), [h for q in pr for h in q["holes"]])
     import pickle
-    pickle.dump(dict(pieces=pieces, sheets=sheets, probeta=pr, secs=secs, t=t, d=d), open(os.path.join(HERE, "nc", "_geom.pkl"), "wb"))
+    pickle.dump(dict(pieces=pieces, sheets=sheets, probeta=pr, secs=secs, t=t, d=d, tip=TIP, through=THROUGH), open(os.path.join(HERE, "nc", "_geom.pkl"), "wb"))
     json.dump(summ, open(os.path.join(HERE, "resumen.json"), "w"), indent=1, default=str, ensure_ascii=False)
     bad = [x for x in chk if not x["ok"]]
     print("comprobaciones:", len(chk), "fallan:", len(bad))
