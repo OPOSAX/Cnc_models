@@ -13,6 +13,14 @@ Se hizo a partir del PDF *Trineo_navideno_CNC_Revision_02.pdf*, en **terciado de
 
 La estructura portante (bastidor y anclajes al carro) **no** está incluida y requiere su propio cálculo, como dice el PDF.
 
+## Versión SUAVE para la fresa de bola muy salida (v7)
+Archivos `nc/trineo_plancha{1,2,3}_t15_bola_suave8.nc`.
+- **Para qué es:** la fresa de bola queda con unos **10 cm fuera de la tuerca** y no se puede meter más. Tan larga se dobla mucho.
+- **Pasadas y avance:** pasadas de **1.5 mm** (antes 2), avance **F1500** (antes 2200), acabado F1300 y bajadas a F450.
+- **Profundidad:** igual que la v6, hasta **-19.3 mm**.
+- **Tiempo:** ~226 / 223 / 139 min por plancha.
+- Para generarla: `python3 cad.py --punta bola --suave`.
+
 ## Versión para fresa de punta de BOLA de 8 mm (v6)
 Archivos `nc/trineo_plancha{1,2,3}_t15_bola8.nc` y `trineo_probeta_t15_bola8.nc`.
 - **Por qué cambia:** con la punta redonda, la pared solo sale recta a partir de un radio (4 mm) por encima de la punta. Por eso el corte baja hasta **-19.3 mm**: 15 mm del terciado + 4 mm del radio + 0.3 mm.

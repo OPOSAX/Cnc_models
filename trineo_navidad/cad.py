@@ -486,6 +486,7 @@ def main():
     ap.add_argument("--t", type=float, default=15.0); ap.add_argument("--holgura", type=float, default=0.2)
     ap.add_argument("--fresa", type=float, default=8.0)
     ap.add_argument("--punta", choices=["plana", "bola"], default="plana")
+    ap.add_argument("--suave", action="store_true", help="fresa muy salida de la pinza (~10 cm): pasadas de 1.5 mm y F1500")
     a = ap.parse_args()
     global THROUGH, TIP
     TIP = a.punta
@@ -498,6 +499,11 @@ def main():
     # traslados entre ranuras/piezas a 15 mm sobre la cara (no 5): una plancha de 2440 puede estar algo
     # combada o levantarse al cortar, y un G0 a 5 mm la puede rayar o arrastrar
     P["travel_z"] = 15.0
+    if a.suave:
+        # fresa larga (~10 cm fuera de la tuerca, unas 13 veces su diametro): se dobla mucho mas, asi que
+        # menos profundidad por pasada y menos avance (carga por diente 1500 / (18000 x 2) = 0.042 mm)
+        P.update(step=1.5, feed=1500, finish_feed=1300, plunge=450)
+        TIP = TIP + "_suave"
     pieces = all_pieces(t, c, r)
     chk, secs = checks(pieces, t, c, r)
     sheets, nrep = nest(pieces)

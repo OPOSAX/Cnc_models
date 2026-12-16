@@ -6,11 +6,11 @@
   "rpm": 18000,
   "flutes": 2,
   "fz": 0.06,
-  "feed": 2200,
-  "plunge": 650,
-  "step": 2.0,
+  "feed": 1500,
+  "plunge": 450,
+  "step": 1.5,
   "over": 3.6,
-  "finish_feed": 1800,
+  "finish_feed": 1300,
   "safe_z": 25.0,
   "travel_z": 15.0,
   "ramp": 0.1,
@@ -266,24 +266,24 @@
  ],
  "nc": [
   {
-   "archivo": "trineo_plancha1_t15_bola8.nc",
-   "lineas": 202880,
-   "minutos": 123
+   "archivo": "trineo_plancha1_t15_bola_suave8.nc",
+   "lineas": 261368,
+   "minutos": 226
   },
   {
-   "archivo": "trineo_plancha2_t15_bola8.nc",
-   "lineas": 205998,
-   "minutos": 122
+   "archivo": "trineo_plancha2_t15_bola_suave8.nc",
+   "lineas": 265240,
+   "minutos": 223
   },
   {
-   "archivo": "trineo_plancha3_t15_bola8.nc",
-   "lineas": 156941,
-   "minutos": 74
+   "archivo": "trineo_plancha3_t15_bola_suave8.nc",
+   "lineas": 203423,
+   "minutos": 139
   },
   {
-   "archivo": "trineo_probeta_t15_bola8.nc",
-   "lineas": 17997,
-   "minutos": 15
+   "archivo": "trineo_probeta_t15_bola_suave8.nc",
+   "lineas": 22960,
+   "minutos": 28
   }
  ]
 }
