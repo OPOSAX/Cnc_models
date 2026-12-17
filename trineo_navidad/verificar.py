@@ -16,6 +16,7 @@ from shapely.prepared import prep
 import cad
 
 G = pickle.load(open(os.path.join(cad.HERE, sys.argv[1] if len(sys.argv) > 1 else os.path.join("nc", "_geom.pkl")), "rb"))
+LD = G.get("line_depth", 0.0)
 PK_D = G.get("pocket_depth", 0.0); NEON_D = G.get("neon_d", cad.NEON_D); NSLOTS = G.get("nslots", len(cad.SLOTS))
 t, d = G["t"], G["d"]; r = d / 2; TOL = 0.02; ZEND = -(t + G.get("through", 0.3)); TIP = G.get("tip", "plana")
 
@@ -53,6 +54,11 @@ def check(path, parts, sheet_box):
     pks = unary_union([g for pc in parts for g in pc.get("pockets", [])]) if PK_D else None
     if pks is not None and pks.is_empty: pks = None
     mat_p = mat_g.difference(pks.buffer(0.02)) if pks is not None else mat_g
+    # lineas del dibujo: ahi la fresa puede bajar hasta -LD (por el eje de cada linea)
+    lines = [g for pc in parts for g in pc.get("lines", [])] if LD else []
+    lin = unary_union([g.buffer(r + 0.05) for g in lines]) if lines else None
+    mat_l = mat_g.difference(lin) if lin is not None else mat_g
+    pml = prep(mat_l)
     pm = prep(mat); pmg = prep(mat_g); pmp = prep(mat_p); zmin = 0; worst = 0; ngro = 0; pk_bottom = []
     deep = []
     for g, A, B in mv:
@@ -69,8 +75,9 @@ def check(path, parts, sheet_box):
         z = min(A[2], B[2])
         in_groove = gro is not None and z >= -NEON_D - 1e-6
         in_pk = pks is not None and z >= -PK_D - 1e-6
+        in_line = lin is not None and z >= -LD - 1e-6
         if in_groove: ngro += 1
-        ref, pref = (mat_p, pmp) if in_pk else (mat_g, pmg) if in_groove else (mat, pm)
+        ref, pref = (mat_p, pmp) if in_pk else (mat_l, pml) if in_line else (mat_g, pmg) if in_groove else (mat, pm)
         if pref.intersects(seg.buffer(r - TOL, 8)):
             pen = r - ref.distance(seg); worst = max(worst, pen); iss.append(f"corta madera {pen:.3f} {A}->{B}")
         if in_pk and abs(A[2] + PK_D) < 1e-6 and abs(B[2] + PK_D) < 1e-6: pk_bottom.append(seg)
@@ -89,6 +96,13 @@ def check(path, parts, sheet_box):
         for g in grooves:
             left = g.difference(gcov).length
             if left > 1.0: iss.append(f"canal neon sin llegar a -{NEON_D} en {left:.0f} mm")
+    ln_rep = ""
+    if lines:
+        ld = [LineString([A[:2], B[:2]]) for g_, A, B in mv if g_ == "1" and abs(A[2] + LD) < 1e-6 and abs(B[2] + LD) < 1e-6 and A[:2] != B[:2]]
+        lcov = unary_union([q.buffer(0.5) for q in ld])
+        miss = sum(g.difference(lcov).length for g in lines)
+        ln_rep = f", lineas del dibujo a -{LD:g}: {len(lines)} ({sum(g.length for g in lines) / 1000:.1f} m), sin llegar al fondo {miss:.0f} mm"
+        if miss > 1.0: iss.append(f"lineas del dibujo sin llegar a -{LD} en {miss:.0f} mm")
     swept = unary_union([s.buffer(r - 0.01, 8) for s in deep])
     path_cov = unary_union([s.buffer(0.6, 4) for s in deep])     # por donde paso el centro de la fresa a fondo
     R = r + 0.05
@@ -165,7 +179,7 @@ def check(path, parts, sheet_box):
                 d_end = min(c.x - x0p, x1p - c.x) if (x1p - x0p) > (y1p - y0p) else min(c.y - y0p, y1p - c.y)
                 if d_end < 40: iss.append(f"{pc['name']}: puente en el extremo de la pieza (zona de pestanas) en {[round(c.x), round(c.y)]}")
     print(f"{os.path.basename(path)}: {len(mv)} movimientos, Z minima {zmin:g}, ranuras/calados completos {holes_ok}/{holes_n}, "
-          f"puentes por contorno {' '.join(outer_rep)}, puentes que sujetan {' '.join(hold)}{pk_rep}, problemas {len(iss)}")
+          f"puentes por contorno {' '.join(outer_rep)}, puentes que sujetan {' '.join(hold)}{pk_rep}{ln_rep}, problemas {len(iss)}")
     for i in iss[:6]: print("    ", i)
     return not iss
 

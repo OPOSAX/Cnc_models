@@ -386,12 +386,13 @@ def tab_points(part):
     return pts
 
 
-def groove(nc, ln, P):
+def groove(nc, ln, P, depth=None):
     """Canal abierto a lo largo de ln hasta -NEON_D, en pasadas de 'step', ida y vuelta; cada pasada entra en
     rampa sobre lo ya cortado (solo baja 'step' de material nuevo)."""
+    D = NEON_D if depth is None else depth
     pts = list(ln.coords)
     lv = []; z = 0.0
-    while z > -NEON_D + 1e-6: z = max(-NEON_D, z - P["step"]); lv.append(z)
+    while z > -D + 1e-6: z = max(-D, z - P["step"]); lv.append(z)
     nc.travel(pts[0][0], pts[0][1], P["travel_z"])
     prev = 0.0; fwd = True
     for zl in lv:
@@ -417,7 +418,7 @@ def groove(nc, ln, P):
     # la ultima pasada termina a fondo; repasar el tramo de rampa de la ultima pasada en sentido contrario
     seq = pts if fwd else pts[::-1]
     for b in seq[1:]:
-        nc.feed(b[0], b[1], -NEON_D)
+        nc.feed(b[0], b[1], -D)
     nc.travel(nc.x, nc.y, P["travel_z"])
 
 
