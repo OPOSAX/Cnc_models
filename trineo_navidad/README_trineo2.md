@@ -3,6 +3,7 @@
 Hecho a partir de la imagen `lateral_ref2.png` (la que eligió el cliente), para **fresa recta de 1/2" (12.7 mm)**, terciado de **15 mm** y la **Weihong NK300**.
 
 ![lateral tallado](img2/L01_tallado.png)
+![tamano](img2/tamano_trineo_grande.png)
 ![paneles](img2/lateral_paneles.png)
 ![frontal tallado](img2/F_tallado.png)
 ![respaldo tallado](img2/R_tallado.png)
@@ -29,10 +30,10 @@ Hecho a partir de la imagen `lateral_ref2.png` (la que eligió el cliente), para
 ## Archivos (`nc2/`)
 | Archivo | Piezas | Tiempo aprox. |
 |---|---|---|
-| `trineo2_probeta_t15_plana12.7.nc` | probeta de holguras | corto |
-| `trineo2_plancha1_t15_plana12.7.nc` | L01, F, E1–E3 | ~265 min |
-| `trineo2_plancha2_t15_plana12.7.nc` | L02, C, T1 | ~215 min |
-| `trineo2_plancha3_t15_plana12.7.nc` | Piso, T2, T3, A, R | ~127 min |
+| `GRANDE_probeta_t15_plana12.7.nc` | probeta de holguras | corto |
+| `GRANDE_plancha1_t15_plana12.7.nc` | L01, F, E1–E3 | ~265 min |
+| `GRANDE_plancha2_t15_plana12.7.nc` | L02, C, T1 | ~215 min |
+| `GRANDE_plancha3_t15_plana12.7.nc` | Piso, T2, T3, A, R | ~127 min |
 
 En cada plancha:
 - La plancha va a lo largo de Y.

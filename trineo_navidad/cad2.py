@@ -29,7 +29,7 @@ PX_X0, PX_Y1 = 13, 960          # caja de la pieza en la imagen (px): x 13..1409
 SC = 1.381                      # mm por pixel: 1397 x 863 px -> 1929 x 1192 mm
 DECOR_D = 4.0                   # profundidad del fondo rebajado
 ISLA = 12.0                     # madera sin rebajar alrededor de cada ranura
-PREFIX = "trineo2"
+PREFIX = "GRANDE"
 
 # ---------------------------------------------------------------- estructura interior (mm, vista lateral)
 FLOOR = 230.0                   # cara de arriba del piso
