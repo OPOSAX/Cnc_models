@@ -1,0 +1,243 @@
+{
+ "t": 15.0,
+ "holgura": 0.2,
+ "fresa": 12.7,
+ "estructura": {
+  "slot_x": [
+   580.5,
+   823.1,
+   1136.5,
+   1481.0,
+   1683.0
+  ],
+  "floor_c": 276.1,
+  "x_back": 467.2,
+  "x_front": 1788.7
+ },
+ "parametros": {
+  "rpm": 18000,
+  "flutes": 2,
+  "fz": 0.06,
+  "feed": 2000,
+  "plunge": 600,
+  "step": 2.0,
+  "over": 5.71,
+  "finish_feed": 1800,
+  "safe_z": 25.0,
+  "travel_z": 15.0,
+  "ramp": 0.1,
+  "d": 12.7
+ },
+ "comprobaciones": [
+  {
+   "check": "ranura P1",
+   "lig": 77.5,
+   "ok": true
+  },
+  {
+   "check": "ranura P2",
+   "lig": 46.8,
+   "ok": true
+  },
+  {
+   "check": "ranura P3",
+   "lig": 46.8,
+   "ok": true
+  },
+  {
+   "check": "ranura P4",
+   "lig": 46.7,
+   "ok": true
+  },
+  {
+   "check": "ranura P5",
+   "lig": 81.7,
+   "ok": true
+  },
+  {
+   "check": "seccion piso dentro del lateral",
+   "ok": true,
+   "a_borde": 26.3,
+   "a_ventana": 48.8
+  },
+  {
+   "check": "seccion respaldo dentro del lateral",
+   "ok": true,
+   "a_borde": 39.7,
+   "a_ventana": 184.9
+  },
+  {
+   "check": "seccion frontal dentro del lateral",
+   "ok": true,
+   "a_borde": 59.9,
+   "a_ventana": 185.9
+  },
+  {
+   "check": "ranura P1 limpia",
+   "ok": true
+  },
+  {
+   "check": "ranura P2 limpia",
+   "ok": true
+  },
+  {
+   "check": "ranura P3 limpia",
+   "ok": true
+  },
+  {
+   "check": "ranura P4 limpia",
+   "ok": true
+  },
+  {
+   "check": "ranura P5 limpia",
+   "ok": true
+  },
+  {
+   "check": "ventana: esquinas que la fresa alcanza",
+   "ok": true,
+   "medida": [
+    613,
+    110,
+    1638,
+    220
+   ]
+  },
+  {
+   "check": "canal LED dentro y lejos de ranuras/ventana",
+   "ok": true,
+   "tramos": {
+    "voluta_atras": 1125,
+    "voluta_adelante": 1157,
+    "patin": 2440
+   },
+   "a_huecos": 27.5,
+   "radio_min": {
+    "voluta_atras": 85,
+    "voluta_adelante": 47,
+    "patin": 54
+   }
+  },
+  {
+   "check": "dibujo: separaciones",
+   "ok": true,
+   "detalle": {
+    "curva_atras": {
+     "otros": 48.7,
+     "huecos": 138.7,
+     "borde": 35.0
+    },
+    "onda": {
+     "otros": 40.1,
+     "huecos": 75.6,
+     "borde": 116.9
+    },
+    "curva_s": {
+     "otros": 40.1,
+     "huecos": 139.0,
+     "borde": 61.5
+    },
+    "soporte_izq": {
+     "otros": 41.9,
+     "huecos": 41.7,
+     "borde": 67.7
+    },
+    "soporte_der": {
+     "otros": 40.9,
+     "huecos": 42.9,
+     "borde": 66.0
+    },
+    "estrella": {
+     "otros": 52.8,
+     "huecos": 79.1,
+     "borde": 63.1
+    },
+    "led_voluta_atras": {
+     "otros": 59.2,
+     "huecos": 386.5,
+     "borde": 58.6
+    },
+    "led_voluta_adelante": {
+     "otros": 52.8,
+     "huecos": 72.7,
+     "borde": 39.3
+    },
+    "led_patin": {
+     "otros": 40.9,
+     "huecos": 33.9,
+     "borde": 26.7
+    }
+   }
+  },
+  {
+   "check": "piso: rincones de pestana limpios",
+   "ok": true
+  }
+ ],
+ "nesting": [
+  {
+   "plancha": 1,
+   "piezas": [
+    "L01"
+   ],
+   "dentro_con_margen": true,
+   "separacion_min": 999,
+   "ocupa": [
+    25.0,
+    25.0,
+    2415.0,
+    1195.0
+   ]
+  },
+  {
+   "plancha": 2,
+   "piezas": [
+    "L02"
+   ],
+   "dentro_con_margen": true,
+   "separacion_min": 999,
+   "ocupa": [
+    25.0,
+    25.0,
+    2415.0,
+    1195.0
+   ]
+  },
+  {
+   "plancha": 3,
+   "piezas": [
+    "Piso",
+    "R",
+    "F",
+    "E1",
+    "E2",
+    "E3",
+    "E4"
+   ],
+   "dentro_con_margen": true,
+   "separacion_min": 31.5,
+   "ocupa": [
+    25.0,
+    25.0,
+    2401.0,
+    1175.0
+   ]
+  }
+ ],
+ "nc": [
+  {
+   "archivo": "TRINEO4_plancha1_t15_plana12.7.nc",
+   "lineas": 117234,
+   "minutos": 87
+  },
+  {
+   "archivo": "TRINEO4_plancha2_t15_plana12.7.nc",
+   "lineas": 117230,
+   "minutos": 87
+  },
+  {
+   "archivo": "TRINEO4_plancha3_t15_plana12.7.nc",
+   "lineas": 115007,
+   "minutos": 60
+  }
+ ]
+}
