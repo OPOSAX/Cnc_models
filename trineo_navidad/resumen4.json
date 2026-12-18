@@ -171,6 +171,105 @@
   {
    "check": "piso: rincones de pestana limpios",
    "ok": true
+  },
+  {
+   "check": "costillas: justo bajo el piso",
+   "ok": true,
+   "alto": 268.1,
+   "piso_abajo": 268.6
+  },
+  {
+   "check": "costilla T1 dentro del perfil del lateral y patin en el suelo ahi",
+   "ok": true,
+   "x": [
+    482.2,
+    497.2
+   ]
+  },
+  {
+   "check": "costilla T2 dentro del perfil del lateral y patin en el suelo ahi",
+   "ok": true,
+   "x": [
+    1120.5,
+    1135.5
+   ]
+  },
+  {
+   "check": "costilla T3 dentro del perfil del lateral y patin en el suelo ahi",
+   "ok": true,
+   "x": [
+    1758.7,
+    1773.7
+   ]
+  },
+  {
+   "check": "costillas de los extremos: no tapan los tornillos del respaldo/frontal (franja libre de 15 mm)",
+   "ok": true
+  },
+  {
+   "check": "medias maderas: entra una pieza de 15.2 sin tocar los redondeos",
+   "ok": true,
+   "suma_profundidades": 14.0
+  },
+  {
+   "check": "T1: rincones limpios",
+   "ok": true,
+   "medida": [
+    0.0,
+    0.0,
+    1118.0,
+    268.1
+   ]
+  },
+  {
+   "check": "T2: rincones limpios",
+   "ok": true,
+   "medida": [
+    0.0,
+    0.0,
+    1118.0,
+    268.1
+   ]
+  },
+  {
+   "check": "T3: rincones limpios",
+   "ok": true,
+   "medida": [
+    0.0,
+    0.0,
+    1118.0,
+    268.1
+   ]
+  },
+  {
+   "check": "N1: rincones limpios",
+   "ok": true,
+   "medida": [
+    0.0,
+    0.0,
+    1261.5,
+    268.1
+   ]
+  },
+  {
+   "check": "N2: rincones limpios",
+   "ok": true,
+   "medida": [
+    0.0,
+    0.0,
+    1261.5,
+    268.1
+   ]
+  },
+  {
+   "check": "N3: rincones limpios",
+   "ok": true,
+   "medida": [
+    0.0,
+    0.0,
+    1261.5,
+    268.1
+   ]
   }
  ],
  "nesting": [
@@ -221,6 +320,31 @@
     2401.0,
     1175.0
    ]
+  },
+  {
+   "plancha": 4,
+   "piezas": [
+    "T1",
+    "T2",
+    "T3",
+    "N1",
+    "N2",
+    "N3",
+    "ER1",
+    "ER2",
+    "ER3",
+    "ER4",
+    "ER5",
+    "ER6"
+   ],
+   "dentro_con_margen": true,
+   "separacion_min": 31.5,
+   "ocupa": [
+    25.0,
+    25.0,
+    2185.3,
+    1143.0
+   ]
   }
  ],
  "nc": [
@@ -238,6 +362,11 @@
    "archivo": "TRINEO4_plancha3_t15_plana12.7.nc",
    "lineas": 115007,
    "minutos": 60
+  },
+  {
+   "archivo": "TRINEO4_plancha4_t15_plana12.7.nc",
+   "lineas": 191098,
+   "minutos": 99
   }
  ]
 }

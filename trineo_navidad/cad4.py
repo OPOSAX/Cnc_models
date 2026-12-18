@@ -10,6 +10,10 @@
   * Las 5 rayitas de la imagen son las ranuras del PISO: el piso lleva 5 pestanas por lado.
   * Frontal y respaldo van entre los laterales, sobre el piso, con escuadras por dentro (sin ranuras a la vista).
   * 3 planchas: L01 / L02 / piso + frontal + respaldo + 4 escuadras.
+  * Plancha 4 (REFUERZO para personas pesadas, hasta ~150 kg): rejilla de costillas debajo del piso que lleva el peso
+    directo al suelo. 3 costillas transversales T1-T3 (de lateral a lateral) + 3 longitudinales N1-N3, encastradas a
+    media madera en el centro; 6 escuadras chicas ER1-ER6 para unir las costillas a los laterales. No cambia nada de
+    las planchas 1-3 (se puede agregar aunque ya esten cortadas).
 Uso: python3 cad4.py [--t 15] [--holgura 0.2] [--fresa 12.7]
 """
 import argparse, json, math, os, pickle
@@ -36,6 +40,13 @@ NEON_RMIN = 30.0
 W_PANEL = 1150.0                # ancho exterior del trineo
 H_FRONT, H_BACK = 300.0, 480.0  # frontal y respaldo (alto sobre el piso)
 E_S = 180.0
+# rejilla de refuerzo bajo el piso (plancha 4)
+RIB_CLEAR = 0.5                 # la costilla queda 0.5 mm mas baja que el piso (no levanta las pestanas)
+RIB_GAP_Y = 1.0                 # holgura por lado contra los laterales
+N_LONG = 3                      # costillas longitudinales (a 1/4, 1/2 y 3/4 del ancho interior)
+LAP_EXTRA = 7.0                 # cada media madera 7 mm mas honda: el redondeo de la fresa no estorba
+NOTCH_W, NOTCH_H = 60.0, 30.0   # pasacables en el canto de abajo
+ER_S = 150.0
 
 
 # ---------------------------------------------------------------- imagen -> mm
@@ -205,8 +216,48 @@ def all_pieces(t, c, r):
     P["F"] = cad.rect_piece("F", W_PANEL - 2 * t, H_FRONT)
     P["R"] = cad.rect_piece("R", W_PANEL - 2 * t, H_BACK)
     for i in range(1, 5): P[f"E{i}"] = cad.escuadra(f"E{i}", E_S)
+    P.update(ribs(S, t, c)[0])
     for pc in P.values(): pc["lines"] = [l for _, ls in pc.get("decor", []) for l in ls]
     return P, S, T
+
+
+def rib_layout(S, t):
+    """Posiciones (en coordenadas del trineo) de la rejilla bajo el piso."""
+    H = round(S["floor_c"] - t / 2 - RIB_CLEAR, 1)
+    xt = [S["x_back"] + t, None, S["x_front"] - 2 * t]          # cara de atras de cada costilla transversal
+    xt[1] = round((xt[0] + t + xt[2]) / 2 - t / 2, 2)            # centrada entre las dos de los extremos
+    Lt = W_PANEL - 2 * t - 2 * RIB_GAP_Y                         # transversal: de lateral a lateral
+    y_in = W_PANEL - 2 * t
+    yl = [t + y_in * (i + 1) / (N_LONG + 1) - t / 2 for i in range(N_LONG)]   # cara de un lado de cada longitudinal
+    Ll = xt[2] - (xt[0] + t)                                     # longitudinal: entre las transversales de los extremos
+    return dict(H=H, xt=xt, Lt=Lt, yl=yl, Ll=Ll, x_l0=xt[0] + t, y_t0=t + RIB_GAP_Y)
+
+
+def _notch(u, H0=0.0):
+    """Pasacables en el canto de abajo, centrado en u: 60 x 30 con el techo redondeado."""
+    return unary_union([box(u - NOTCH_W / 2, H0 - 1, u + NOTCH_W / 2, NOTCH_H - NOTCH_W / 2 + 15),
+                        box(u - NOTCH_W / 2 + 15, H0 - 1, u + NOTCH_W / 2 - 15, NOTCH_H)] +
+                       [Point(u + sx * (NOTCH_W / 2 - 15), NOTCH_H - 15).buffer(15, 32) for sx in (-1, 1)])
+
+
+def ribs(S, t, c):
+    """Costillas en coordenadas locales: u a lo largo, v = altura (0 = suelo)."""
+    RL = rib_layout(S, t); H = RL["H"]; sw = t + c + 2 * EXTRA; depth = H / 2 + LAP_EXTRA
+    out = {}
+    lap_u_t = [y + t / 2 - RL["y_t0"] for y in RL["yl"]]         # cruces vistos desde la transversal
+    lap_u_l = RL["xt"][1] + t / 2 - RL["x_l0"]                   # cruce visto desde la longitudinal
+    for i in range(3):
+        g = box(0, 0, RL["Lt"], H)
+        cuts = [_notch(u) for u in (lap_u_t[0] / 2, (lap_u_t[-1] + RL["Lt"]) / 2)]
+        if i == 1:      # la del centro: medias maderas abiertas hacia ARRIBA
+            cuts += [box(u - sw / 2, H - depth, u + sw / 2, H + 1) for u in lap_u_t]
+        out[f"T{i + 1}"] = dict(name=f"T{i + 1}", outer=g.difference(unary_union(cuts)), holes=[], laps=[] if i != 1 else lap_u_t)
+    for i in range(N_LONG):
+        g = box(0, 0, RL["Ll"], H)
+        cuts = [_notch(RL["Ll"] * f) for f in (0.25, 0.75)] + [box(lap_u_l - sw / 2, -1, lap_u_l + sw / 2, depth)]
+        out[f"N{i + 1}"] = dict(name=f"N{i + 1}", outer=g.difference(unary_union(cuts)), holes=[], laps=[lap_u_l])
+    for i in range(6): out[f"ER{i + 1}"] = cad.escuadra(f"ER{i + 1}", ER_S)
+    return out, RL
 
 
 def checks(P, S, t, c, r):
@@ -244,6 +295,31 @@ def checks(P, S, t, c, r):
     out.append(dict(check="dibujo: separaciones", ok=ok, detalle=worst))
     g = P["Piso"]["outer"]; closed = g.buffer(R, join_style=1).buffer(-R, join_style=1)
     out.append(dict(check="piso: rincones de pestana limpios", ok=closed.difference(g).area < 2.0))
+    # rejilla de refuerzo
+    RL = rib_layout(S, t)
+    out.append(dict(check="costillas: justo bajo el piso", ok=0 < secs["piso"].bounds[1] - RL["H"] <= 1.0, alto=RL["H"], piso_abajo=round(secs["piso"].bounds[1], 1)))
+    for i, x in enumerate(RL["xt"]):
+        side = box(x, 0, x + t, RL["H"])
+        foot = box(x - 20, 0, x + t + 20, 1.0)
+        out.append(dict(check=f"costilla T{i + 1} dentro del perfil del lateral y patin en el suelo ahi", ok=outer.contains(side.buffer(-0.01)) and outer.contains(foot),
+                        x=[round(x, 1), round(x + t, 1)]))
+    out.append(dict(check="costillas de los extremos: no tapan los tornillos del respaldo/frontal (franja libre de 15 mm)",
+                    ok=RL["xt"][0] >= S["x_back"] + t - 0.01 and RL["xt"][2] + t <= S["x_front"] - t + 0.01))
+    lap = []
+    for k in ("T2", "N1"):
+        pc = P[k]; g = pc["outer"]
+        for u in pc["laps"]:
+            depth = RL["H"] / 2 + LAP_EXTRA
+            v0, v1 = (depth, RL["H"]) if k == "T2" else (0, RL["H"] - depth)   # parte de la ranura que ocupa la otra costilla
+            sl = box(u - (t + c) / 2, v0 + 0.5, u + (t + c) / 2, v1 - 0.5)
+            left = g.buffer(R, join_style=1).buffer(-R, join_style=1)             # madera que deja la fresa (redondeos)
+            lap.append(sl.intersection(left).area < 1.0)
+    out.append(dict(check="medias maderas: entra una pieza de 15.2 sin tocar los redondeos", ok=all(lap),
+                    suma_profundidades=round(2 * (RL["H"] / 2 + LAP_EXTRA) - RL["H"], 1)))
+    for k in [k for k in P if k[0] in "TN" and k[1:].isdigit()]:
+        g = P[k]["outer"]
+        out.append(dict(check=f"{k}: rincones limpios", ok=g.buffer(R, join_style=1).buffer(-R, join_style=1).difference(g).area < 20 * (1 + len(P[k]["laps"])),
+                        medida=[round(v, 1) for v in g.bounds]))
     return out, secs
 
 
@@ -263,7 +339,16 @@ def nest(P):
     x = p3[-1]["outer"].bounds[2] + s; y = m
     for i in range(1, 5):
         p3.append(put(f"E{i}", x, y)); y = p3[-1]["outer"].bounds[3] + s
-    sheets = [p1, p2, p3]
+    p4 = []; x = m
+    for k in ("T1", "T2", "T3"):
+        p4.append(put(k, x, m, rot=True)); x = p4[-1]["outer"].bounds[2] + s
+    x4 = x; y = m
+    for k in [k for k in P if k[0] == "N" and k[1:].isdigit()]:
+        p4.append(put(k, x4, y)); y = p4[-1]["outer"].bounds[3] + s
+    x = x4
+    for i in range(1, 7):
+        p4.append(put(f"ER{i}", x, y)); x = p4[-1]["outer"].bounds[2] + s
+    sheets = [p1, p2, p3, p4]
     inner_box = box(m - 0.01, m - 0.01, SHEET_L - m + 0.01, SHEET_W - m + 0.01)
     rep = []
     for i, sh in enumerate(sheets):
@@ -284,6 +369,18 @@ def tab_points(part):
         # las pestanas estan en los extremos del largo W_PANEL; ese largo quedo a lo ancho de la plancha (x)
         for f in (0.25, 0.5, 0.75):
             pts += [Point(x0 + f * (x1 - x0), y0), Point(x0 + f * (x1 - x0), y1)]
+        return pts
+    if part["kind"][0] in "TN" and part["kind"][1:].isdigit():   # costillas: 3 por lado largo, lejos de muescas y medias maderas
+        o = part["outer"]; x0, y0, x1, y1 = o.bounds; w, h = x1 - x0, y1 - y0
+        feat = box(x0, y0, x1, y1).difference(o)
+        L = o.exterior.length
+        cand = [o.exterior.interpolate(i) for i in np.arange(0, L, 2.0)]
+        pts = []
+        for side in ((LineString([(x0, y0), (x0, y1)]), LineString([(x1, y0), (x1, y1)])) if h > w else
+                     (LineString([(x0, y0), (x1, y0)]), LineString([(x0, y1), (x1, y1)]))):
+            cs = [p for p in cand if side.distance(p) < 0.05 and feat.distance(p) > 45 and side.project(p) > 80 and side.length - side.project(p) > 80]
+            for f in (1 / 6, 1 / 2, 5 / 6):
+                pts.append(min(cs, key=lambda p: abs(side.project(p) - f * side.length)))
         return pts
     return cad.tab_points(part)
 
@@ -345,7 +442,7 @@ def main():
     pr = cad.probeta(t, r, P)
     open(os.path.join(HERE, NCDIR, f"{PREFIX}_probeta_{tag}.nc"), "w", newline="").write(build_nc(pr, P, t, "probeta").end())
     pickle.dump(dict(pieces=pieces, sheets=sheets, probeta=pr, secs=secs, t=t, d=d, tip="plana", through=cad.THROUGH,
-                     prefix=PREFIX, ncdir=NCDIR, tag=tag, pocket_depth=0.0, line_depth=LINE_D, neon_d=cad.NEON_D, nslots=5),
+                     prefix=PREFIX, ncdir=NCDIR, ribs=rib_layout(S, t), tag=tag, pocket_depth=0.0, line_depth=LINE_D, neon_d=cad.NEON_D, nslots=5),
                 open(os.path.join(HERE, NCDIR, "_geom.pkl"), "wb"))
     json.dump(summ, open(os.path.join(HERE, "resumen4.json"), "w"), indent=1, default=str, ensure_ascii=False)
     bad = [x for x in chk if not x["ok"]]
