@@ -405,17 +405,21 @@ def tab_points(part):
     return cad.tab_points(part)
 
 
-def build_nc(sheet_parts, P, thick, title):
+def build_nc(sheet_parts, P, thick, title, stages=(0, 1, 2, 3)):
+    """stages: 0 canal LED, 1 lineas del dibujo, 2 ranuras/agujeros/ventana, 3 contornos (para continuar un corte)."""
     r = P["d"] / 2
     TR.THICK, TR.THROUGH = thick, cad.THROUGH
     Lg.TRAVEL_Z = P["travel_z"]; Lg.RAMP = P["ramp"]
     nc = N.NK300(P, title); nc.cur_feed = P["feed"]
     for part in sheet_parts:                       # 0) canal del LED (7 mm)
+        if 0 not in stages: break
         for ln in part.get("grooves", []): cad.groove(nc, ln, P)
     PL = dict(P, step=LINE_STEP)
     for part in sheet_parts:                       # 1) lineas del dibujo (3 mm, pasadas suaves)
+        if 1 not in stages: break
         for ln in _order_lines(part.get("lines", [])): cad.groove(nc, ln, PL, depth=LINE_D)
     for part in sheet_parts:                       # 2) ranuras, agujeros del cable y ventana del patin
+        if 2 not in stages: break
         for h in sorted(part["holes"], key=lambda g: (-round(g.centroid.y / 50), g.centroid.x)):
             core = h.buffer(-(r + EXTRA), join_style=1)
             if core.is_empty: continue
@@ -426,6 +430,7 @@ def build_nc(sheet_parts, P, thick, title):
                         L = LineString(pts).length
                         cad.contour_tabs(nc, pts, [L * 0.25, L * 0.75], P, thick)
     for part in sorted(sheet_parts, key=lambda q: q["outer"].area):   # 3) contornos con puentes
+        if 3 not in stages: break
         path = part["outer"].buffer(r + EXTRA, join_style=1).simplify(N.SIMPLIFY)
         ext = list(path.exterior.coords)
         if Polygon(ext).exterior.is_ccw: ext = ext[::-1]
@@ -467,6 +472,13 @@ def main():
     open(os.path.join(HERE, NCDIR, name), "w", newline="").write(nc.end())
     summ["nc"].append(dict(archivo=name, lineas=len(nc.lines), minutos=round(nc.minutes())))
     print(f"{name}: {len(nc.lines)} lineas, ~{nc.minutes():.0f} min")
+    # archivos para CONTINUAR un corte que se detuvo (los laterales): sin lo que ya se hizo
+    for i in (0, 1):
+        for st, suf in (((1, 2, 3), "CONTINUAR_desde_lineas"), ((2, 3), "CONTINUAR_desde_ranuras"), ((3,), "CONTINUAR_solo_contorno")):
+            name = f"{PREFIX}_plancha{i + 1}_{suf}_{tag}.nc"
+            nc = build_nc(sheets[i], P, t, f"{PREFIX} plancha {i + 1} {suf}", stages=st)
+            open(os.path.join(HERE, NCDIR, name), "w", newline="").write(nc.end())
+            print(f"{name}: ~{nc.minutes():.0f} min")
     pr = cad.probeta(t, r, P)
     open(os.path.join(HERE, NCDIR, f"{PREFIX}_probeta_{tag}.nc"), "w", newline="").write(build_nc(pr, P, t, "probeta").end())
     pickle.dump(dict(pieces=pieces, sheets=sheets, probeta=pr, secs=secs, t=t, d=d, tip="plana", through=cad.THROUGH,
