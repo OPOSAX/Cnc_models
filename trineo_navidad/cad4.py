@@ -47,6 +47,26 @@ N_LONG = 3                      # costillas longitudinales (a 1/4, 1/2 y 3/4 del
 LAP_EXTRA = 7.0                 # cada media madera 7 mm mas honda: el redondeo de la fresa no estorba
 NOTCH_W, NOTCH_H = 60.0, 30.0   # pasacables en el canto de abajo
 ER_S = 150.0
+# opcion MARCO DE FIERRO (en vez de la plancha 4): el piso lleva 4 muescas en las esquinas para los postes 30x30
+POST = 30.0                     # tubo de los postes del respaldo y del frontal
+POST_NOTCH = (36.0, 36.0)       # muesca: 36 de hondo (6 mm de aire al fondo) x 36 de ancho (3 mm por lado)
+
+
+def post_spots(S, t):
+    """Postes (en coordenadas del trineo, x): delante del respaldo y detras del frontal, contra los laterales."""
+    return [S["x_back"] + t, S["x_front"] - t - POST]
+
+
+def piso_marco(S, t, r):
+    """Piso igual al de la plancha 3 pero con 4 muescas donde pasan los postes del marco de fierro."""
+    pc = cad.panel("Piso", W_PANEL, S["x_front"] - S["x_back"], [x - S["x_back"] for x in S["slot_x"]], t, r)
+    dep, wid = POST_NOTCH
+    cuts = []
+    for x in post_spots(S, t):
+        v0 = x - S["x_back"] - (wid - POST) / 2
+        cuts += [box(t - 5, v0, t + dep, v0 + wid), box(W_PANEL - t - dep, v0, W_PANEL - t + 5, v0 + wid)]
+    g = pc["outer"].difference(unary_union(cuts))
+    return dict(pc, outer=g)
 
 
 # ---------------------------------------------------------------- imagen -> mm
@@ -439,10 +459,18 @@ def main():
         open(os.path.join(HERE, NCDIR, name), "w", newline="").write(nc.end())
         summ["nc"].append(dict(archivo=name, lineas=len(nc.lines), minutos=round(nc.minutes())))
         print(f"{name}: {len(nc.lines)} lineas, ~{nc.minutes():.0f} min, piezas {[q['name'] for q in sh]}")
+    # variante de la plancha 3 para el MARCO DE FIERRO (piso con muescas para los postes)
+    P3m = dict(pieces, Piso=piso_marco(S, t, r))
+    sh3m = nest(P3m)[0][2]
+    name = f"{PREFIX}_plancha3_marcofierro_{tag}.nc"
+    nc = build_nc(sh3m, P, t, f"{PREFIX} plancha 3 (marco de fierro)")
+    open(os.path.join(HERE, NCDIR, name), "w", newline="").write(nc.end())
+    summ["nc"].append(dict(archivo=name, lineas=len(nc.lines), minutos=round(nc.minutes())))
+    print(f"{name}: {len(nc.lines)} lineas, ~{nc.minutes():.0f} min")
     pr = cad.probeta(t, r, P)
     open(os.path.join(HERE, NCDIR, f"{PREFIX}_probeta_{tag}.nc"), "w", newline="").write(build_nc(pr, P, t, "probeta").end())
     pickle.dump(dict(pieces=pieces, sheets=sheets, probeta=pr, secs=secs, t=t, d=d, tip="plana", through=cad.THROUGH,
-                     prefix=PREFIX, ncdir=NCDIR, ribs=rib_layout(S, t), tag=tag, pocket_depth=0.0, line_depth=LINE_D, neon_d=cad.NEON_D, nslots=5),
+                     prefix=PREFIX, ncdir=NCDIR, ribs=rib_layout(S, t), extra={name: sh3m}, piso_marco=P3m["Piso"], posts=post_spots(S, t), tag=tag, pocket_depth=0.0, line_depth=LINE_D, neon_d=cad.NEON_D, nslots=5),
                 open(os.path.join(HERE, NCDIR, "_geom.pkl"), "wb"))
     json.dump(summ, open(os.path.join(HERE, "resumen4.json"), "w"), indent=1, default=str, ensure_ascii=False)
     bad = [x for x in chk if not x["ok"]]

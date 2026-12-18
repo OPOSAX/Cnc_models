@@ -367,6 +367,11 @@
    "archivo": "TRINEO4_plancha4_t15_plana12.7.nc",
    "lineas": 191098,
    "minutos": 99
+  },
+  {
+   "archivo": "TRINEO4_plancha3_marcofierro_t15_plana12.7.nc",
+   "lineas": 117135,
+   "minutos": 61
   }
  ]
 }

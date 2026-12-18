@@ -48,7 +48,7 @@ class Solid:
             for (u0, v0), (u1, v1) in zip(cs[:-1], cs[1:]):
                 du, dv = u1 - u0, v1 - v0; L = (du * du + dv * dv) ** 0.5
                 if L < 1e-9: continue
-                q = np.array([f(u0, v0, 0), f(u1, v1, 0), f(u1, v1, self.n), f(u0, v0, self.n)])
+                q = np.array([f(u0, v0, 0), f(u1, v1, 0), f(u1, v1, self.n), f(u0, v0, self.n), f(u0, v0, 0)])   # anillo cerrado
                 nrm = f(u0 + dv / L, v0 - du / L, 0) - f(u0, v0, 0); nrm /= np.linalg.norm(nrm)
                 out.append(dict(rings=[q + self.off], n=nrm, color=self.color, lines=[], leds=[], cap=False))
         return out
