@@ -405,7 +405,7 @@ def tab_points(part):
     return cad.tab_points(part)
 
 
-def build_nc(sheet_parts, P, thick, title, stages=(0, 1, 2, 3)):
+def build_nc(sheet_parts, P, thick, title, stages=(0, 1, 2, 3), keep_order=False):
     """stages: 0 canal LED, 1 lineas del dibujo, 2 ranuras/agujeros/ventana, 3 contornos (para continuar un corte)."""
     r = P["d"] / 2
     TR.THICK, TR.THROUGH = thick, cad.THROUGH
@@ -429,7 +429,7 @@ def build_nc(sheet_parts, P, thick, title, stages=(0, 1, 2, 3)):
                     for pts in N._rings(g, True):
                         L = LineString(pts).length
                         cad.contour_tabs(nc, pts, [L * 0.25, L * 0.75], P, thick)
-    for part in sorted(sheet_parts, key=lambda q: q["outer"].area):   # 3) contornos con puentes
+    for part in (sheet_parts if keep_order else sorted(sheet_parts, key=lambda q: q["outer"].area)):   # 3) contornos con puentes
         if 3 not in stages: break
         path = part["outer"].buffer(r + EXTRA, join_style=1).simplify(N.SIMPLIFY)
         ext = list(path.exterior.coords)

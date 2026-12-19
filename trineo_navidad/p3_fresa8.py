@@ -53,13 +53,13 @@ if __name__ == "__main__":
 def misma_tabla():
     """Misma ubicacion de piezas que el archivo de 12.7 (para la tabla ya empezada), sin escuadras E1-E4."""
     G = pickle.load(open(os.path.join(C.HERE, "nc4", "_geom.pkl"), "rb"))
-    sh = [p for p in list(G["extra"].values())[0] if not p["name"].startswith("E")]
+    sh = sorted([p for p in list(G["extra"].values())[0] if not p["name"].startswith("E")], key=lambda q: -q["outer"].area)   # piso primero
     t, r = 15.0, D / 2
     cad.GAP = round(2 * (D + C.EXTRA) + 6.0, 1); cad.MARGIN = cad.MARGIN_X = C.MRG
     P = N.cut_params(D); P["travel_z"] = 15.0
     P.update(feed=1200, finish_feed=1000, plunge=400, step=1.5)
     name = f"{C.PREFIX}_plancha3_marcofierro_MISMATABLA_sin_escuadras_t15_plana{D:g}.nc"
-    nc = C.build_nc(sh, P, t, f"{C.PREFIX} plancha 3 misma tabla sin escuadras fresa {D:g}")
+    nc = C.build_nc(sh, P, t, f"{C.PREFIX} plancha 3 misma tabla sin escuadras fresa {D:g} (piso primero)", keep_order=True)
     lines = nc.end().splitlines()
     i = next(k for k, l in enumerate(lines) if l.startswith("M3"))
     lines.insert(i + 1, "G1Z20.F60.")
