@@ -193,14 +193,21 @@ def main():
     ap.add_argument("--fresa", type=float, default=12.7)
     ap.add_argument("--t", type=float, default=15.0)
     ap.add_argument("--holgura", type=float, default=0.4)
+    ap.add_argument("--espuma", action="store_true", help="poliestireno extruido (XPS): puentes gruesos, avance alto")
     a = ap.parse_args()
     d, t, c = a.fresa, a.t, a.holgura; r = d / 2
+    global FOOT_H, LAP_FOOT, PREFIX
+    if a.espuma:
+        cad.TAB_W, cad.TAB_H = 30.0, 10.0          # en espuma un puente de 3 mm se rompe solo
+        FOOT_H, LAP_FOOT = 150.0, 75.0              # pie mas alto: la espuma es blanda
+        PREFIX = "RENOXPS"
     os.makedirs(os.path.join(HERE, OUT), exist_ok=True)
     parts, W = layout(d, t, c)
     orig = C.tab_points
     C.tab_points = lambda p: tab_points_renos(p) if p.get("kind") in ("RENO", "POSTE", "PIE") else orig(p)
     P = N.cut_params(d); P["travel_z"] = 15.0
-    if d >= 12: P.update(feed=2000, finish_feed=1800, plunge=600)
+    if a.espuma: P.update(feed=3000, finish_feed=3000, plunge=1000, step=round((t + cad.THROUGH) / 4 + 0.01, 2))
+    elif d >= 12: P.update(feed=2000, finish_feed=1800, plunge=600)
     else: P.update(feed=1200, finish_feed=1000, plunge=400, step=1.5)      # fresa delgada y larga: suave
     tag = f"t{t:g}_plana{d:g}"
     name = f"{PREFIX}_volando_{tag}.nc"
@@ -209,14 +216,15 @@ def main():
     i = next(k for k, l in enumerate(lines) if l.startswith("M3"))
     lines.insert(i + 1, "G1Z20.F60.")                                        # 5 s en el aire: ver que gira
     open(os.path.join(HERE, OUT, name), "w", newline="").write("\r\n".join(lines) + "\r\n")
-    pr = cad.probeta(t, r, P)
-    open(os.path.join(HERE, OUT, f"{PREFIX}_probeta_{tag}.nc"), "w", newline="").write(C.build_nc(pr, P, t, "probeta").end())
+    pr = [] if a.espuma else cad.probeta(t, r, P)          # la probeta es para madera
+    if not a.espuma: open(os.path.join(HERE, OUT, f"{PREFIX}_probeta_{tag}.nc"), "w", newline="").write(C.build_nc(pr, P, t, "probeta").end())
     for p in parts:
-        cad.write_dxf(os.path.join(HERE, OUT, f"{p['name']}.dxf"), p["outer"], p["holes"])
+        cad.write_dxf(os.path.join(HERE, OUT, f"{p['name']}{'_XPS' if a.espuma else ''}.dxf"), p["outer"], p["holes"])
     pickle.dump(dict(pieces={}, sheets=[], probeta=pr, secs={}, t=t, d=d, tip="plana", through=cad.THROUGH, prefix=PREFIX,
                      ncdir=OUT, extra={name: [{k: v for k, v in p.items() if k != "avoid"} for p in parts]}, tag=tag,
-                     pocket_depth=0.0, line_depth=C.LINE_D, neon_d=cad.NEON_D, nslots=0, world=W),
-                open(os.path.join(HERE, OUT, f"_geom_{d:g}.pkl"), "wb"))
+                     pocket_depth=0.0, line_depth=C.LINE_D, neon_d=cad.NEON_D, nslots=0, world=W,
+                     tab_w=cad.TAB_W, tab_h=cad.TAB_H),
+                open(os.path.join(HERE, OUT, f"_geom_{'xps_' if a.espuma else ''}{d:g}.pkl"), "wb"))
     rb = W["rein"].bounds
     print(json.dumps(dict(archivo=name, minutos=round(nc.minutes()), reno_largo=round(rb[2]), reno_alto=round(rb[3]),
                           poste_alto=round(W["post_h"]), escala=round(W["scale"], 3)), ensure_ascii=False))
