@@ -192,5 +192,5 @@ if __name__ == "__main__":
         ok &= check(os.path.join(cad.HERE, ncd, f"{pre}_plancha{i + 1}_{tag}.nc"), sh, sheet)
     for name, sh in G.get("extra", {}).items():
         ok &= check(os.path.join(cad.HERE, ncd, name), sh, sheet)
-    ok &= check(os.path.join(cad.HERE, ncd, f"{pre}_probeta_{tag}.nc"), G["probeta"], box(0, 0, 520, 200))
+    if G["probeta"]: ok &= check(os.path.join(cad.HERE, ncd, f"{pre}_probeta_{tag}.nc"), G["probeta"], box(0, 0, 520, 200))
     print("TODO OK" if ok else "HAY PROBLEMAS")
