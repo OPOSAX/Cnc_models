@@ -34,7 +34,9 @@ def contorno():
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--fresa", type=float, default=8.0); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--fresa", type=float, default=8.0)
+    ap.add_argument("--rpm", type=int, default=18000); ap.add_argument("--avance", type=int, default=3000)
+    ap.add_argument("--pasadas", type=int, default=4); a = ap.parse_args()
     d = a.fresa; r = d / 2
     g, (W, H) = contorno()
     assert abs(W - 1220) < 1 and abs(H - 2440) < 1, (W, H)
@@ -43,8 +45,9 @@ def main():
     orig = C.tab_points
     C.tab_points = lambda p: renos.tab_points_renos(p) if p.get("kind") == "RENO" else orig(p)
     P = N.cut_params(d); P["travel_z"] = 15.0
-    P.update(feed=3000, finish_feed=3000, plunge=1000, step=round((T + cad.THROUGH) / 4 + 0.01, 2))
-    tag = f"t{T:g}_plana{d:g}"; name = f"RENO_XPS_vuelo_{tag}.nc"
+    P.update(feed=a.avance, finish_feed=a.avance, plunge=min(1000, a.avance // 2), rpm=a.rpm,
+             step=round((T + cad.THROUGH) / a.pasadas + 0.01, 2))
+    tag = f"t{T:g}_plana{d:g}" + (f"_s{a.rpm // 1000}k" if a.rpm != 18000 else ""); name = f"RENO_XPS_vuelo_{tag}.nc"
     nc = C.build_nc(parts, P, T, f"RENO en vuelo XPS 50 fresa {d:g}")
     lines = nc.end().splitlines()
     i = next(k for k, l in enumerate(lines) if l.startswith("M3"))
@@ -55,6 +58,8 @@ def main():
     pickle.dump(dict(pieces={}, sheets=[], probeta=[], secs={}, t=T, d=d, tip="plana", through=cad.THROUGH, prefix="RENO_XPS",
                      ncdir=OUT, extra={name: parts}, tag=tag, pocket_depth=0.0, line_depth=C.LINE_D, neon_d=cad.NEON_D,
                      nslots=0, tab_w=cad.TAB_W, tab_h=cad.TAB_H), open(os.path.join(HERE, OUT, f"_geom_{d:g}.pkl"), "wb"))
+    if a.rpm != 18000: pickle.dump(pickle.load(open(os.path.join(HERE, OUT, f"_geom_{d:g}.pkl"), "rb")) | {"rpm": a.rpm},
+                                   open(os.path.join(HERE, OUT, f"_geom_{d:g}.pkl"), "wb"))
     b = g.bounds
     print(json.dumps(dict(archivo=name, minutos=round(nc.minutes()), bounds=[round(v, 1) for v in b],
                           huella=[round(b[2] - b[0], 1), round(b[3] - b[1], 1)], area_m2=round(g.area / 1e6, 3),

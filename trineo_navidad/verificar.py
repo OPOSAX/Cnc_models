@@ -27,7 +27,7 @@ def parse(path):
     txt = raw.decode()
     if "\n" in txt.replace("\r\n", ""): iss.append("no CRLF")
     L = [l for l in txt.split("\r\n") if l]
-    if L[:3] != ["G90G21", "G0Z25.", "M3S18000"] or L[-4:] != ["G0Z25.", "M5", "G0X0Y0", "M2"]: iss.append("cabecera/final")
+    if L[:3] != ["G90G21", "G0Z25.", f"M3S{G.get('rpm', 18000)}"] or L[-4:] != ["G0Z25.", "M5", "G0X0Y0", "M2"]: iss.append("cabecera/final")
     if re.search(r"(%|T\d|M0?0(?!\d)|M0?6(?!\d)|G43|G49|G28|G53|M71|M73|\(| )", "\n".join(L)): iss.append("codigo no permitido")
     p = {"X": None, "Y": None, "Z": None}; g = None; mv = []
     for l in L:
